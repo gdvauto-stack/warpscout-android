@@ -3,8 +3,6 @@ package io.github.openwarpkit.warpscout.ui
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
-import android.content.Intent
-import android.net.Uri
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.foundation.BorderStroke
@@ -68,6 +66,9 @@ import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.compose.runtime.LaunchedEffect
+import android.content.Intent
+import android.net.Uri
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.openwarpkit.warpscout.vpn.AutoVpnPhase
 import androidx.navigation.NavType
@@ -145,7 +146,19 @@ fun WarpScoutApp(viewModel: AppViewModel = hiltViewModel()) {
         }
                     true -> {
             var expertMode by rememberSaveable { mutableStateOf(false) }
-            if (!expertMode) SimpleVpnHomeScreen(viewModel.autoVpnController) { expertMode = true }
+            if (!expertMode) {
+                val appCtx = LocalContext.current
+                SimpleVpnHomeScreen(
+                    controller = viewModel.autoVpnController,
+                    onOpenExpertMode = { expertMode = true },
+                    onInstallUpdate = { upd ->
+                        val targetUrl = upd.apkAsset?.downloadUrl ?: upd.releaseUrl
+                        if (targetUrl.isNotBlank()) {
+                            runCatching { appCtx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(targetUrl)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                        }
+                    }
+                )
+            }
             else Column(Modifier.fillMaxSize()) { AutoVpnBanner(viewModel.autoVpnController) { expertMode = false }; Box(Modifier.weight(1f)) { MainNavigation(viewModel) } }
         }
                 }

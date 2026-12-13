@@ -104,12 +104,8 @@ fun AboutScreen(viewModel: AppViewModel, onBack: () -> Unit) {
                         GroupItem(stringResource(R.string.project_author), Icons.Outlined.Person, "llimonix", first = true) {
                             openUrl(context, "https://github.com/nellimonix")
                         }
-                        GroupItem(stringResource(R.string.link_channel), Icons.Outlined.Send, "Telegram", drawable = R.drawable.ic_telegram_outline) {
-                            openUrl(context, "https://t.me/+Yr77WgKrgu01Y2Ni")
-                        }
-                        GroupItem(stringResource(R.string.link_donate), Icons.Outlined.FavoriteBorder, "CloudTips") {
-                            openUrl(context, "https://pay.cloudtips.ru/p/205564c3")
-                        }
+                        
+                        
                         GroupItem(stringResource(R.string.link_github), Icons.Outlined.Code, stringResource(R.string.credit_android),
                             drawable = R.drawable.ic_github_outline) { openUrl(context, "https://github.com/openwarpkit/warpscout-android") }
                         GroupItem(stringResource(R.string.project_dependencies), Icons.Outlined.Layers, last = true) {
@@ -121,9 +117,7 @@ fun AboutScreen(viewModel: AppViewModel, onBack: () -> Unit) {
                             copyToClipboard(context, versionLabel, BuildConfig.UPSTREAM_COMMIT)
                             scope.launch { snackbar.showSnackbar(copied) }
                         }
-                        GroupItem(stringResource(R.string.link_chat), Icons.Outlined.Chat, "Telegram", last = true) {
-                            openUrl(context, "https://t.me/+uP82UlLX6Ls3ZDdi")
-                        }
+                        
                     }
                 }
                 SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))

@@ -1,6 +1,8 @@
 package io.github.openwarpkit.warpscout.vpn
 
+import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.IntentFilter
 import android.content.Intent
 import android.net.*
 import android.os.Build
@@ -71,7 +73,34 @@ class AutoVpnController @Inject constructor(
                     }
                     lastNetworkHandle = handle
                 }
+                override fun onLost(network: Network) {
+                    if (lastNetworkHandle == network.networkHandle) {
+                        lastNetworkHandle = null
+                    }
+                }
             })
+        }
+        runCatching {
+            val filter = IntentFilter().apply {
+                addAction(Intent.ACTION_SCREEN_ON)
+                addAction(Intent.ACTION_USER_PRESENT)
+            }
+            context.registerReceiver(object : BroadcastReceiver() {
+                override fun onReceive(ctx: Context?, intent: Intent?) {
+                    if (vpnManager.state.value == Tunnel.State.UP && activeJob?.isActive != true) {
+                        scope.launch(Dispatchers.IO) {
+                            if (!checkTunnelAlive()) {
+                                withContext(Dispatchers.Main.immediate) {
+                                    if (vpnManager.state.value == Tunnel.State.UP && activeJob?.isActive != true) {
+                                        mutableUiState.value = AutoVpnUiState(AutoVpnPhase.SCANNING, "Восстанавливаем связь после сна...")
+                                        startAutoConnect(forceRescan = false)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }, filter)
         }
     }
 
@@ -95,10 +124,10 @@ class AutoVpnController @Inject constructor(
         watchdogJob = scope.launch(Dispatchers.IO) {
             var failCount = 0
             while (isActive) {
-                delay(45_000)
+                delay(20_000)
                 if (vpnManager.state.value != Tunnel.State.UP) break
                 if (checkTunnelAlive()) failCount = 0
-                else if (++failCount >= 3) {
+                else if (++failCount >= 2) {
                     withContext(Dispatchers.Main.immediate) {
                         mutableUiState.value = AutoVpnUiState(AutoVpnPhase.SCANNING, "Связь прервалась, меняем сервер...")
                         startAutoConnect(forceRescan = true)

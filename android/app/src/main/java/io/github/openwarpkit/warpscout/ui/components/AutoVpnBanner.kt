@@ -26,10 +26,13 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.openwarpkit.warpscout.vpn.AutoVpnController
+import io.github.openwarpkit.warpscout.BuildConfig
+import io.github.openwarpkit.warpscout.data.UpdateChecker
+import io.github.openwarpkit.warpscout.data.UpdateResult
 import io.github.openwarpkit.warpscout.vpn.AutoVpnPhase
 
 @Composable
-fun SimpleVpnHomeScreen(controller: AutoVpnController, onOpenExpertMode: () -> Unit) {
+fun SimpleVpnHomeScreen(controller: AutoVpnController, onOpenExpertMode: () -> Unit, onInstallUpdate: ((UpdateResult) -> Unit)? = null) {
     val state by controller.uiState.collectAsStateWithLifecycle()
     val ctx = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -56,6 +59,13 @@ fun SimpleVpnHomeScreen(controller: AutoVpnController, onOpenExpertMode: () -> U
     }
     val isBusy = state.phase in setOf(AutoVpnPhase.ACTIVATING, AutoVpnPhase.SCANNING, AutoVpnPhase.CONNECTING)
     val isConnected = state.phase == AutoVpnPhase.CONNECTED
+    var updateInfo by remember { mutableStateOf<UpdateResult?>(null) }
+    LaunchedEffect(Unit) {
+        runCatching {
+            val res = UpdateChecker().check()
+            if (res.updateAvailable) updateInfo = res
+        }
+    }
 
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(
@@ -191,6 +201,13 @@ fun AutoVpnBanner(controller: AutoVpnController, onBackToSimple: () -> Unit) {
     }
     val isBusy = state.phase in setOf(AutoVpnPhase.ACTIVATING, AutoVpnPhase.SCANNING, AutoVpnPhase.CONNECTING)
     val isConnected = state.phase == AutoVpnPhase.CONNECTED
+    var updateInfo by remember { mutableStateOf<UpdateResult?>(null) }
+    LaunchedEffect(Unit) {
+        runCatching {
+            val res = UpdateChecker().check()
+            if (res.updateAvailable) updateInfo = res
+        }
+    }
 
     Card(
         modifier = Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 12.dp, vertical = 6.dp),

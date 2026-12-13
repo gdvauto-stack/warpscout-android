@@ -1,33 +1,4 @@
 ninja: Entering directory `/workspaces/warpscout-android/android/awg-tunnel/.cxx/RelWithDebInfo/2id2w6h6/arm64-v8a'
-[1/20] Building elf-cleaner
-[2/20] Building C object CMakeFiles/libwg-quick.so.dir/amneziawg-tools/src/wg-quick/android.c.o
-[3/20] Building C object CMakeFiles/libwg-quick.so.dir/ndk-compat/compat.c.o
-[4/20] Building C object CMakeFiles/libwg.so.dir/amneziawg-tools/src/config.c.o
-[5/20] Linking C executable /workspaces/warpscout-android/android/awg-tunnel/build/intermediates/cxx/RelWithDebInfo/2id2w6h6/obj/arm64-v8a/libwg-quick.so
-elf-cleaner: Replacing unsupported DF_1_* flags 134217729 with 1 in '/workspaces/warpscout-android/android/awg-tunnel/build/intermediates/cxx/RelWithDebInfo/2id2w6h6/obj/arm64-v8a/libwg-quick.so'
-[6/20] Building C object CMakeFiles/libwg.so.dir/amneziawg-tools/src/encoding.c.o
-[7/20] Building C object CMakeFiles/libwg.so.dir/amneziawg-tools/src/genkey.c.o
-[8/20] Building C object CMakeFiles/libwg.so.dir/amneziawg-tools/src/curve25519.c.o
-[9/20] Building C object CMakeFiles/libwg.so.dir/amneziawg-tools/src/pubkey.c.o
-[10/20] Building C object CMakeFiles/libwg.so.dir/amneziawg-tools/src/set.c.o
-[11/20] Building C object CMakeFiles/libwg.so.dir/amneziawg-tools/src/setconf.c.o
-[12/20] Building C object CMakeFiles/libwg.so.dir/amneziawg-tools/src/ipc.c.o
-[13/20] Building C object CMakeFiles/libwg.so.dir/amneziawg-tools/src/show.c.o
-[14/20] Building C object CMakeFiles/libwg.so.dir/amneziawg-tools/src/terminal.c.o
-[15/20] Building C object CMakeFiles/libwg.so.dir/amneziawg-tools/src/showconf.c.o
-[16/20] Building C object CMakeFiles/libwg.so.dir/amneziawg-tools/src/type.c.o
-[17/20] Building C object CMakeFiles/libwg.so.dir/ndk-compat/compat.c.o
-[18/20] Building C object CMakeFiles/libwg.so.dir/amneziawg-tools/src/wg.c.o
-[19/20] Linking C executable /workspaces/warpscout-android/android/awg-tunnel/build/intermediates/cxx/RelWithDebInfo/2id2w6h6/obj/arm64-v8a/libwg.so
-elf-cleaner: Replacing unsupported DF_1_* flags 134217729 with 1 in '/workspaces/warpscout-android/android/awg-tunnel/build/intermediates/cxx/RelWithDebInfo/2id2w6h6/obj/arm64-v8a/libwg.so'
-[20/20] Building amneziawg-go
-mkdir -p "/workspaces/warpscout-android/android/awg-tunnel/build/intermediates/cxx/RelWithDebInfo/2id2w6h6/obj/arm64-v8a/../generated-src/go-1.24.2/"
-flock "/workspaces/warpscout-android/android/awg-tunnel/build/intermediates/cxx/RelWithDebInfo/2id2w6h6/obj/arm64-v8a/../generated-src/go-1.24.2/.prepared.lock" -c ' \
-[ -f "/workspaces/warpscout-android/android/awg-tunnel/build/intermediates/cxx/RelWithDebInfo/2id2w6h6/obj/arm64-v8a/../generated-src/go-1.24.2/.prepared" ] && exit 0; \
-tar -C "/workspaces/warpscout-android/android/awg-tunnel/build/intermediates/cxx/RelWithDebInfo/2id2w6h6/obj/arm64-v8a/../generated-src/go-1.24.2/" --strip-components=1 -xzf "/home/codespace/.gradle/caches/golang/go1.24.2.linux-amd64.tar.gz" && \
-patch -p1 -f -N -r- -d "/workspaces/warpscout-android/android/awg-tunnel/build/intermediates/cxx/RelWithDebInfo/2id2w6h6/obj/arm64-v8a/../generated-src/go-1.24.2/" < goruntime-boottime-over-monotonic.diff && \
-touch "/workspaces/warpscout-android/android/awg-tunnel/build/intermediates/cxx/RelWithDebInfo/2id2w6h6/obj/arm64-v8a/../generated-src/go-1.24.2/.prepared"'
-go build -tags linux -ldflags="-X github.com/amnezia-vpn/amneziawg-go/ipc.socketDirectory=/data/data/io.github.openwarpkit.warpscout/cache/amneziawg -buildid=" -v -trimpath -buildvcs=false -o "/workspaces/warpscout-android/android/awg-tunnel/build/intermediates/cxx/RelWithDebInfo/2id2w6h6/obj/arm64-v8a/libwg-go.so" -buildmode c-shared
-runtime/cgo
-net
-github.com/amnezia-vpn/amneziawg-android
+[1/2] Building amneziawg-go
+make: Nothing to be done for 'default'.
+[2/2] Building elf-cleaner
