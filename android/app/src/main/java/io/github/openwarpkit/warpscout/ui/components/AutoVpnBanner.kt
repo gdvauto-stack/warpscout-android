@@ -60,10 +60,13 @@ fun SimpleVpnHomeScreen(controller: AutoVpnController, onOpenExpertMode: () -> U
     val isBusy = state.phase in setOf(AutoVpnPhase.ACTIVATING, AutoVpnPhase.SCANNING, AutoVpnPhase.CONNECTING)
     val isConnected = state.phase == AutoVpnPhase.CONNECTED
     var updateInfo by remember { mutableStateOf<UpdateResult?>(null) }
-    LaunchedEffect(Unit) {
-        runCatching {
-            val res = UpdateChecker().check()
-            if (res.updateAvailable) updateInfo = res
+    var checkTrigger by remember { mutableIntStateOf(0) }
+    LaunchedEffect(state.phase, checkTrigger) {
+        if (updateInfo == null) {
+            runCatching {
+                val res = UpdateChecker().check()
+                if (res.updateAvailable) updateInfo = res
+            }
         }
     }
 
@@ -202,10 +205,13 @@ fun AutoVpnBanner(controller: AutoVpnController, onBackToSimple: () -> Unit) {
     val isBusy = state.phase in setOf(AutoVpnPhase.ACTIVATING, AutoVpnPhase.SCANNING, AutoVpnPhase.CONNECTING)
     val isConnected = state.phase == AutoVpnPhase.CONNECTED
     var updateInfo by remember { mutableStateOf<UpdateResult?>(null) }
-    LaunchedEffect(Unit) {
-        runCatching {
-            val res = UpdateChecker().check()
-            if (res.updateAvailable) updateInfo = res
+    var checkTrigger by remember { mutableIntStateOf(0) }
+    LaunchedEffect(state.phase, checkTrigger) {
+        if (updateInfo == null) {
+            runCatching {
+                val res = UpdateChecker().check()
+                if (res.updateAvailable) updateInfo = res
+            }
         }
     }
 
