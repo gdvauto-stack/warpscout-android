@@ -18,7 +18,7 @@
     <string name="telegram_no">No</string>
     <string name="profile_default_name" translatable="false">Account %1$d</string>
     <string name="telegram" translatable="false">Telegram</string>
-    <string name="app_name">VPN</string>
+    <string name="app_name">OneTap</string>
     <string name="nav_scan">Scan</string>
     <string name="nav_history">History</string>
     <string name="nav_tools">Tools</string>
