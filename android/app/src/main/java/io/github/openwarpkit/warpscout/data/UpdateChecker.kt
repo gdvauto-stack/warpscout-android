@@ -85,7 +85,7 @@ class UpdateChecker @Inject constructor() {
     }
 
     private companion object {
-        const val RELEASES_URL = "https://api.github.com/repos/openwarpkit/warpscout-android/releases?per_page=20"
+        const val RELEASES_URL = "https://api.github.com/repos/gdvauto-stack/warpscout-android/releases?per_page=20"
     }
 }
 
@@ -111,7 +111,7 @@ fun isTrustedUpdateAssetUrl(value: String, assetName: String): Boolean {
     val uri = runCatching { URI(value) }.getOrNull() ?: return false
     if (uri.scheme != "https" || !uri.host.equals("github.com", ignoreCase = true)) return false
     if (uri.rawUserInfo != null || uri.port != -1 || uri.rawQuery != null || uri.rawFragment != null) return false
-    val expectedPrefix = "/openwarpkit/warpscout-android/releases/download/"
+    val expectedPrefix = "/gdvauto-stack/warpscout-android/releases/download/"
     val segments = uri.path.takeIf { it.startsWith(expectedPrefix) }
         ?.removePrefix(expectedPrefix)
         ?.split('/')
@@ -131,7 +131,7 @@ fun trustedReleasePageUrl(value: String): String {
     if (uri.rawUserInfo != null || uri.port != -1 || uri.rawQuery != null || uri.rawFragment != null) {
         return RELEASES_PAGE_URL
     }
-    val prefix = "/openwarpkit/warpscout-android/releases/tag/"
+    val prefix = "/gdvauto-stack/warpscout-android/releases/tag/"
     return value.takeIf { uri.path.startsWith(prefix) && ANDROID_RELEASE_TAG_REGEX.matches(uri.path.removePrefix(prefix)) }
         ?: RELEASES_PAGE_URL
 }
@@ -148,4 +148,4 @@ private val SHA256_DIGEST_REGEX = Regex("^sha256:([0-9a-fA-F]{64})$")
 private val SHA256_HEX_REGEX = Regex("^[0-9a-f]{64}$")
 private val UPDATE_ASSET_NAME_REGEX = Regex("^[0-9A-Za-z._-]+\\.apk$", RegexOption.IGNORE_CASE)
 private val ANDROID_RELEASE_TAG_REGEX = Regex("^android-v[0-9]+\\.[0-9]+\\.[0-9]+$")
-private const val RELEASES_PAGE_URL = "https://github.com/openwarpkit/warpscout-android/releases"
+private const val RELEASES_PAGE_URL = "https://github.com/gdvauto-stack/warpscout-android/releases"

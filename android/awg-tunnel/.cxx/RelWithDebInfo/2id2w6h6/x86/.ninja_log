@@ -1,0 +1,23 @@
+# ninja log v5
+1	1019	0	CMakeFiles/elf-cleaner	16496531f0b4a2e8
+1	1019	0	/workspaces/warpscout-android/android/awg-tunnel/.cxx/RelWithDebInfo/2id2w6h6/x86/CMakeFiles/elf-cleaner	16496531f0b4a2e8
+1019	2239	1797176915980591991	CMakeFiles/libwg.so.dir/amneziawg-tools/src/config.c.o	8536e55a7d3eb0c9
+2248	2303	1797176916052591997	CMakeFiles/libwg-quick.so.dir/ndk-compat/compat.c.o	c28dd1f3d1d144bc
+1019	2358	1797176916103592001	CMakeFiles/libwg-quick.so.dir/amneziawg-tools/src/wg-quick/android.c.o	872111f545c834
+2360	2516	1797176916217592010	/workspaces/warpscout-android/android/awg-tunnel/build/intermediates/cxx/RelWithDebInfo/2id2w6h6/obj/x86/libwg-quick.so	43b923a757880e26
+2516	2948	1797176916688592050	CMakeFiles/libwg.so.dir/amneziawg-tools/src/encoding.c.o	45009eb1151549c2
+2303	3099	1797176916848592063	CMakeFiles/libwg.so.dir/amneziawg-tools/src/curve25519.c.o	743e8fe13021c5ba
+2948	3752	1797176917504592117	CMakeFiles/libwg.so.dir/amneziawg-tools/src/genkey.c.o	b6461e4587bab67b
+3755	3823	1797176917574592123	CMakeFiles/libwg.so.dir/amneziawg-tools/src/pubkey.c.o	5ded5bfb736d365d
+3823	3887	1797176917636592128	CMakeFiles/libwg.so.dir/amneziawg-tools/src/set.c.o	956fb6acf4d572dd
+3887	3986	1797176917737592136	CMakeFiles/libwg.so.dir/amneziawg-tools/src/setconf.c.o	5ccd9d795859b0f1
+3986	5165	1797176918894592232	CMakeFiles/libwg.so.dir/amneziawg-tools/src/show.c.o	fe3675c1b1df45ee
+5167	5540	1797176919281592264	CMakeFiles/libwg.so.dir/amneziawg-tools/src/showconf.c.o	15adcf051f4811f8
+5540	5790	1797176919543592286	CMakeFiles/libwg.so.dir/amneziawg-tools/src/terminal.c.o	b6a2b4ce477e4a16
+5791	5962	1797176919703592299	CMakeFiles/libwg.so.dir/amneziawg-tools/src/type.c.o	31fcad0a92fdfe6c
+5962	6158	1797176919895592315	CMakeFiles/libwg.so.dir/amneziawg-tools/src/wg.c.o	52370d96234cb002
+6159	6182	1797176919935592319	CMakeFiles/libwg.so.dir/ndk-compat/compat.c.o	f85eecd6bd545200
+3099	7305	1797176921036592410	CMakeFiles/libwg.so.dir/amneziawg-tools/src/ipc.c.o	f05e61f7e5bd0afe
+7306	7520	1797176921121592417	/workspaces/warpscout-android/android/awg-tunnel/build/intermediates/cxx/RelWithDebInfo/2id2w6h6/obj/x86/libwg.so	a5eef16989710614
+0	13513	0	CMakeFiles/libwg-go.so	f60e857262332e1d
+0	13513	0	/workspaces/warpscout-android/android/awg-tunnel/.cxx/RelWithDebInfo/2id2w6h6/x86/CMakeFiles/libwg-go.so	f60e857262332e1d

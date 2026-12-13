@@ -1,0 +1,4 @@
+/workspaces/warpscout-android/android/awg-tunnel/.cxx/RelWithDebInfo/2id2w6h6/x86_64/CMakeFiles/elf-cleaner
+/workspaces/warpscout-android/android/awg-tunnel/.cxx/RelWithDebInfo/2id2w6h6/x86_64/CMakeFiles/elf-cleaner.rule
+/workspaces/warpscout-android/android/awg-tunnel/.cxx/RelWithDebInfo/2id2w6h6/x86_64/CMakeFiles/libwg-go.so
+/workspaces/warpscout-android/android/awg-tunnel/.cxx/RelWithDebInfo/2id2w6h6/x86_64/CMakeFiles/libwg-go.so.rule

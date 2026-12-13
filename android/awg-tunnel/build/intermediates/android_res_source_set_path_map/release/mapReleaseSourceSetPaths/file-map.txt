@@ -1,0 +1,9 @@
+io.github.openwarpkit.warpscout.tunnel.awg-tunnel-pngs-0 /workspaces/warpscout-android/android/awg-tunnel/build/generated/res/pngs/release
+io.github.openwarpkit.warpscout.tunnel.awg-tunnel-updated_navigation_xml-1 /workspaces/warpscout-android/android/awg-tunnel/build/generated/updated_navigation_xml/release
+io.github.openwarpkit.warpscout.tunnel.awg-tunnel-mergeReleaseResources-2 /workspaces/warpscout-android/android/awg-tunnel/build/intermediates/incremental/release/mergeReleaseResources/merged.dir
+io.github.openwarpkit.warpscout.tunnel.awg-tunnel-mergeReleaseResources-3 /workspaces/warpscout-android/android/awg-tunnel/build/intermediates/incremental/release/mergeReleaseResources/stripped.dir
+io.github.openwarpkit.warpscout.tunnel.awg-tunnel-release-4 /workspaces/warpscout-android/android/awg-tunnel/build/intermediates/merged_res/release/mergeReleaseResources
+io.github.openwarpkit.warpscout.tunnel.awg-tunnel-release-5 /workspaces/warpscout-android/android/awg-tunnel/build/intermediates/packaged_res/release/packageReleaseResources
+io.github.openwarpkit.warpscout.tunnel.awg-tunnel-main-6 /workspaces/warpscout-android/android/awg-tunnel/src/main/res
+io.github.openwarpkit.warpscout.tunnel.awg-tunnel-release-7 /workspaces/warpscout-android/android/awg-tunnel/src/release/res
+gradleHome-0 /home/codespace/.gradle

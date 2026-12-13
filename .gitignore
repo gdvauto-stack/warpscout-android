@@ -12,3 +12,4 @@ android/app/libs/warpscout-sources.jar
 !android/app/libs/.gitkeep
 .impeccable/
 .cache/
+keystore/

@@ -1,0 +1,30 @@
+<lint-module
+    format="1"
+    dir="/workspaces/warpscout-android/android/awg-tunnel"
+    name=":awg-tunnel"
+    type="LIBRARY"
+    maven="warpscout-android:awg-tunnel:unspecified"
+    agpVersion="9.3.0"
+    buildFolder="build"
+    bootClassPath="/home/codespace/Android/Sdk/platforms/android-37.0/android.jar:/home/codespace/Android/Sdk/build-tools/36.0.0/core-lambda-stubs.jar"
+    javaSourceLevel="17"
+    compileTarget="android-37.0"
+    neverShrinking="true"
+    highlightGradualR8Api="false">
+  <lintOptions
+      disable="LongLogTag,NewApi"
+      abortOnError="true"
+      absolutePaths="true"
+      checkReleaseBuilds="true"
+      explainIssues="true">
+    <severities>
+      <severity
+        id="LongLogTag"
+        severity="IGNORE" />
+      <severity
+        id="NewApi"
+        severity="IGNORE" />
+    </severities>
+  </lintOptions>
+  <variant name="release"/>
+</lint-module>
