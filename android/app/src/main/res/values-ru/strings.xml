@@ -16,7 +16,7 @@
     <string name="check_telegram_description">Проверяет доступ ко всем пяти дата-центрам.</string>
     <string name="telegram_yes">Да</string>
     <string name="telegram_no">Нет</string>
-    <string name="app_name">VPN</string>
+    <string name="app_name">OneTap</string>
     <string name="nav_scan">Сканирование</string>
     <string name="nav_history">История</string>
     <string name="nav_tools">Инструменты</string>
