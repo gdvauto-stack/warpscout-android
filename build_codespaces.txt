@@ -1,0 +1,608 @@
+#!/usr/bin/env bash
+set -e
+
+echo "=== 1. Настройка проекта и скачивание AmneziaWG tunnel (если еще не скачан) ==="
+if [ ! -d "android/awg-tunnel" ]; then
+    gh repo clone amnezia-vpn/amneziawg-android /tmp/awg -- --depth 1 --recurse-submodules
+    cp -r /tmp/awg/tunnel android/awg-tunnel
+    rm -rf /tmp/awg
+fi
+
+grep -q ":awg-tunnel" android/settings.gradle.kts || sed -i 's/include(":app")/include(":app", ":awg-tunnel")/' android/settings.gradle.kts
+grep -q "amneziawgPackageName" android/gradle.properties || echo -e "\namneziawgPackageName=io.github.openwarpkit.warpscout" >> android/gradle.properties
+
+cat << 'EOF' > android/awg-tunnel/build.gradle.kts
+@file:Suppress("UnstableApiUsage")
+
+val pkg: String = providers.gradleProperty("amneziawgPackageName").get()
+val cmakeAndroidPackageName: String = providers.environmentVariable("ANDROID_PACKAGE_NAME").getOrElse(pkg)
+
+plugins {
+    id("com.android.library")
+}
+
+android {
+    namespace = "${pkg}.tunnel"
+    compileSdk = 36
+    ndkVersion = "28.2.13676358"
+
+    defaultConfig {
+        minSdk = 26
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    externalNativeBuild {
+        cmake {
+            path("tools/CMakeLists.txt")
+        }
+    }
+
+    buildTypes {
+        all {
+            externalNativeBuild {
+                cmake {
+                    targets("libwg-go.so", "libwg.so", "libwg-quick.so")
+                    arguments("-DGRADLE_USER_HOME=${project.gradle.gradleUserHomeDir}")
+                }
+            }
+        }
+        release {
+            externalNativeBuild {
+                cmake {
+                    arguments("-DANDROID_PACKAGE_NAME=${cmakeAndroidPackageName}")
+                }
+            }
+        }
+        debug {
+            externalNativeBuild {
+                cmake {
+                    arguments("-DANDROID_PACKAGE_NAME=${cmakeAndroidPackageName}.debug")
+                }
+            }
+        }
+    }
+
+    lint {
+        disable += "LongLogTag"
+        disable += "NewApi"
+    }
+}
+
+dependencies {
+    implementation("androidx.annotation:annotation:1.9.1")
+    implementation("androidx.collection:collection:1.4.5")
+    compileOnly("com.google.code.findbugs:jsr305:3.0.2")
+}
+EOF
+
+grep -q 'project(":awg-tunnel")' android/app/build.gradle.kts || sed -i '/val mobileAar = file/i \    implementation(project(":awg-tunnel"))\n' android/app/build.gradle.kts
+
+echo "=== 2. Установка Android SDK и NDK ==="
+export ANDROID_HOME="$HOME/Android/Sdk"
+if [ ! -f "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" ]; then
+    mkdir -p "$ANDROID_HOME/cmdline-tools"
+    curl -fL "https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip" -o /tmp/cmdline.zip
+    unzip -q /tmp/cmdline.zip -d "$ANDROID_HOME/cmdline-tools"
+    mv "$ANDROID_HOME/cmdline-tools/cmdline-tools" "$ANDROID_HOME/cmdline-tools/latest"
+    rm -f /tmp/cmdline.zip
+    chmod +x "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+fi
+
+echo "sdk.dir=$ANDROID_HOME" > android/local.properties
+export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
+export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/28.2.13676358"
+
+yes | sdkmanager --licenses > /dev/null 2>&1 || true
+sdkmanager "platform-tools" "platforms;android-36"  "build-tools;35.0.0" "ndk;28.2.13676358" "cmake;3.22.1"
+
+echo "=== 3. Создание Kotlin-классов VPN, OTP-активации и интерфейса ==="
+mkdir -p android/app/src/main/java/io/github/openwarpkit/warpscout/vpn
+
+cat << 'EOF' > android/app/src/main/java/io/github/openwarpkit/warpscout/vpn/EmbeddedVpnManager.kt
+package io.github.openwarpkit.warpscout.vpn
+
+import android.content.Context
+import android.content.Intent
+import android.net.VpnService
+import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.withContext
+import org.amnezia.awg.backend.GoBackend
+import org.amnezia.awg.backend.Tunnel
+import org.amnezia.awg.config.Config
+import java.io.BufferedReader
+import java.io.StringReader
+import javax.inject.Inject
+import javax.inject.Singleton
+
+@Singleton
+class EmbeddedVpnManager @Inject constructor(
+    @ApplicationContext private val context: Context
+) {
+    private val backend: GoBackend by lazy { GoBackend(context) }
+
+    private val mutableState = MutableStateFlow(Tunnel.State.DOWN)
+    val state: StateFlow<Tunnel.State> = mutableState.asStateFlow()
+
+    private val mutableError = MutableStateFlow<String?>(null)
+    val error: StateFlow<String?> = mutableError.asStateFlow()
+
+    private val vpnTunnel = object : Tunnel {
+        override fun getName(): String = "AutoVpnTunnel"
+        override fun onStateChange(newState: Tunnel.State) {
+            mutableState.value = newState
+        }
+    }
+
+    fun prepareVpnIntent(): Intent? = VpnService.prepare(context)
+
+    suspend fun connect(configText: String): Boolean = withContext(Dispatchers.IO) {
+        runCatching {
+            mutableError.value = null
+            val config = Config.parse(BufferedReader(StringReader(configText)))
+            if (backend.getState(vpnTunnel) == Tunnel.State.UP) {
+                backend.setState(vpnTunnel, Tunnel.State.DOWN, null)
+            }
+            backend.setState(vpnTunnel, Tunnel.State.UP, config)
+            true
+        }.onFailure {
+            mutableError.value = it.message ?: "Ошибка запуска VPN"
+        }.getOrDefault(false)
+    }
+
+    suspend fun disconnect() = withContext(Dispatchers.IO) {
+        runCatching {
+            backend.setState(vpnTunnel, Tunnel.State.DOWN, null)
+        }
+    }
+}
+EOF
+
+cat << 'EOF' > android/app/src/main/java/io/github/openwarpkit/warpscout/vpn/AutoVpnController.kt
+package io.github.openwarpkit.warpscout.vpn
+
+import android.content.Intent
+import io.github.openwarpkit.warpscout.core.OperationRepository
+import io.github.openwarpkit.warpscout.core.OperationRequest
+import io.github.openwarpkit.warpscout.data.AccountStore
+import io.github.openwarpkit.warpscout.data.ExportManager
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.amnezia.awg.backend.Tunnel
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
+import javax.inject.Inject
+import javax.inject.Singleton
+
+enum class AutoVpnPhase {
+    IDLE, ACTIVATING, SCANNING, CONNECTING, CONNECTED, ERROR
+}
+
+data class AutoVpnUiState(
+    val phase: AutoVpnPhase = AutoVpnPhase.IDLE,
+    val message: String? = null
+)
+
+@Singleton
+class AutoVpnController @Inject constructor(
+    private val vpnManager: EmbeddedVpnManager,
+    private val operations: OperationRepository,
+    private val accountStore: AccountStore,
+    private val exportManager: ExportManager
+) {
+    private val otpServerUrl = "http://warpactivator.mooo.com:65001/activate"
+    private val cfApiBase = "https://api.devices.cloudflare.com/v0a4005/reg"
+
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private var activeJob: Job? = null
+
+    private val mutableUiState = MutableStateFlow(AutoVpnUiState())
+    val uiState: StateFlow<AutoVpnUiState> = mutableUiState.asStateFlow()
+
+    init {
+        scope.launch {
+            vpnManager.state.collect { state ->
+                if (state == Tunnel.State.UP) {
+                    mutableUiState.value = AutoVpnUiState(AutoVpnPhase.CONNECTED, "VPN подключен")
+                } else if (mutableUiState.value.phase == AutoVpnPhase.CONNECTED) {
+                    mutableUiState.value = AutoVpnUiState(AutoVpnPhase.IDLE, null)
+                }
+            }
+        }
+    }
+
+    fun prepareVpnIntent(): Intent? = vpnManager.prepareVpnIntent()
+
+    fun toggle() {
+        val current = mutableUiState.value.phase
+        if (current in setOf(AutoVpnPhase.CONNECTED, AutoVpnPhase.SCANNING, AutoVpnPhase.CONNECTING, AutoVpnPhase.ACTIVATING)) {
+            stopAll()
+        } else {
+            startAutoConnect()
+        }
+    }
+
+    fun stopAll() {
+        activeJob?.cancel()
+        scope.launch {
+            operations.stop()
+            vpnManager.disconnect()
+            mutableUiState.value = AutoVpnUiState(AutoVpnPhase.IDLE, null)
+        }
+    }
+
+    fun activateWithOtp(code: String) {
+        val cleanCode = code.trim()
+        if (cleanCode.isBlank()) {
+            mutableUiState.value = AutoVpnUiState(AutoVpnPhase.ERROR, "Введите одноразовый пароль")
+            return
+        }
+        activeJob?.cancel()
+        activeJob = scope.launch {
+            try {
+                mutableUiState.value = AutoVpnUiState(AutoVpnPhase.ACTIVATING, "Проверяем код и создаем доступ...")
+                val accountJson = withContext(Dispatchers.IO) {
+                    val conn = (URL(otpServerUrl).openConnection() as HttpURLConnection).apply {
+                        requestMethod = "POST"
+                        setRequestProperty("Content-Type", "application/json")
+                        doOutput = true
+                        connectTimeout = 15000
+                        readTimeout = 15000
+                    }
+                    val body = JSONObject().put("code", cleanCode).toString()
+                    conn.outputStream.use { it.write(body.toByteArray()) }
+                    val status = conn.responseCode
+                    val respText = (if (status in 200..299) conn.inputStream else conn.errorStream)
+                        ?.bufferedReader()?.readText().orEmpty()
+                    conn.disconnect()
+                    if (status !in 200..299) {
+                        val err = runCatching { JSONObject(respText).optString("error") }.getOrNull()
+                        throw IllegalStateException(err?.ifBlank { null } ?: "Неверный или использованный код ($status)")
+                    }
+                    JSONObject(respText).getJSONObject("account").toString()
+                }
+
+                accountStore.write(accountJson)
+                accountStore.hasAccount()
+                mutableUiState.value = AutoVpnUiState(AutoVpnPhase.IDLE, "Доступ активирован. Запускаем VPN...")
+                startAutoConnect()
+            } catch (e: Exception) {
+                mutableUiState.value = AutoVpnUiState(AutoVpnPhase.ERROR, e.message ?: "Ошибка активации")
+            }
+        }
+    }
+
+    fun startAutoConnect() {
+        activeJob?.cancel()
+        activeJob = scope.launch {
+            try {
+                val activeAcc = accountStore.current()
+                if (activeAcc == null) {
+                    mutableUiState.value = AutoVpnUiState(AutoVpnPhase.ERROR, "Нет активного профиля. Введите код доступа")
+                    return@launch
+                }
+
+                if (isAccountRevoked(activeAcc.json)) {
+                    accountStore.remove(activeAcc.number)
+                    accountStore.hasAccount()
+                    mutableUiState.value = AutoVpnUiState(AutoVpnPhase.ERROR, "Доступ был деактивирован. Требуется новый код")
+                    return@launch
+                }
+
+                mutableUiState.value = AutoVpnUiState(AutoVpnPhase.SCANNING, "Ищем рабочий сервер VPN...")
+                val payload = JSONObject()
+                    .put("protocol", "awg")
+                    .put("autoI1", true)
+                    .put("bestBy", "ping")
+                    .put("timeout", 2)
+                    .put("jobs", 12)
+                    .toString()
+
+                operations.start(
+                    OperationRequest(
+                        operation = "scan",
+                        payloadJson = payload,
+                        preset = "standard",
+                        protocol = "awg"
+                    )
+                )
+
+                val finishedOp = operations.state.first { !it.running }
+                val historyId = finishedOp.historyId
+                if (historyId == null) {
+                    mutableUiState.value = AutoVpnUiState(AutoVpnPhase.ERROR, finishedOp.errorMessage ?: "Не удалось найти сервер")
+                    return@launch
+                }
+
+                mutableUiState.value = AutoVpnUiState(AutoVpnPhase.CONNECTING, "Подключаем VPN...")
+                val historyItem = operations.history.first().firstOrNull { it.id == historyId }
+                if (historyItem == null) {
+                    mutableUiState.value = AutoVpnUiState(AutoVpnPhase.ERROR, "Результат поиска не найден")
+                    return@launch
+                }
+
+                val doc = exportManager.renderConfig(historyItem, "amneziawg", null)
+                val ok = vpnManager.connect(doc.content)
+                if (!ok) {
+                    mutableUiState.value = AutoVpnUiState(AutoVpnPhase.ERROR, vpnManager.error.value ?: "Ошибка подключения VPN")
+                }
+            } catch (e: Exception) {
+                mutableUiState.value = AutoVpnUiState(AutoVpnPhase.ERROR, e.message ?: "Ошибка автоподключения")
+            }
+        }
+    }
+
+    private suspend fun isAccountRevoked(accountJson: String): Boolean = withContext(Dispatchers.IO) {
+        runCatching {
+            val acc = JSONObject(accountJson)
+            val id = acc.getString("id")
+            val token = acc.getString("token")
+            val conn = (URL("$cfApiBase/$id").openConnection() as HttpURLConnection).apply {
+                requestMethod = "GET"
+                setRequestProperty("Authorization", "Bearer $token")
+                connectTimeout = 5000
+                readTimeout = 5000
+            }
+            val code = conn.responseCode
+            conn.disconnect()
+            code == 401 || code == 404
+        }.getOrDefault(false)
+    }
+}
+EOF
+
+cat << 'EOF' > android/app/src/main/java/io/github/openwarpkit/warpscout/ui/components/AutoVpnBanner.kt
+package io.github.openwarpkit.warpscout.ui.components
+
+import android.app.Activity
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dagger.hilt.android.lifecycle.HiltViewModel
+import io.github.openwarpkit.warpscout.vpn.AutoVpnController
+import io.github.openwarpkit.warpscout.vpn.AutoVpnPhase
+import javax.inject.Inject
+
+@HiltViewModel
+class AutoVpnViewModel @Inject constructor(
+    val controller: AutoVpnController
+) : ViewModel()
+
+@Composable
+fun AutoVpnBanner(vm: AutoVpnViewModel = hiltViewModel()) {
+    val controller = vm.controller
+    val state by controller.uiState.collectAsStateWithLifecycle()
+
+    val vpnPermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == Activity.RESULT_OK) {
+            controller.startAutoConnect()
+        }
+    }
+
+    val isBusy = state.phase in setOf(AutoVpnPhase.ACTIVATING, AutoVpnPhase.SCANNING, AutoVpnPhase.CONNECTING)
+    val isConnected = state.phase == AutoVpnPhase.CONNECTED
+
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .statusBarsPadding()
+            .padding(horizontal = 12.dp, vertical = 6.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = if (isConnected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant
+        )
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 14.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
+                Text(
+                    text = if (isConnected) "VPN Активен" else "Авто-VPN",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    text = state.message ?: "Нажмите, чтобы найти сервер и включить VPN",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (state.phase == AutoVpnPhase.ERROR) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            Button(
+                onClick = {
+                    if (!isConnected && !isBusy) {
+                        val intent = controller.prepareVpnIntent()
+                        if (intent != null) {
+                            vpnPermissionLauncher.launch(intent)
+                            return@Button
+                        }
+                    }
+                    controller.toggle()
+                },
+                colors = if (isConnected || isBusy) {
+                    ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
+                } else {
+                    ButtonDefaults.buttonColors()
+                }
+            ) {
+                Text(
+                    text = when {
+                        isConnected -> "Отключить"
+                        isBusy -> "Стоп"
+                        else -> "Подключить"
+                    }
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun OtpActivationScreen(vm: AutoVpnViewModel = hiltViewModel()) {
+    val controller = vm.controller
+    val state by controller.uiState.collectAsStateWithLifecycle()
+    var code by rememberSaveable { mutableStateOf("") }
+    val isBusy = state.phase == AutoVpnPhase.ACTIVATING
+
+    val vpnPermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == Activity.RESULT_OK) {
+            controller.activateWithOtp(code)
+        }
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(24.dp),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text(
+            text = "Активация VPN",
+            style = MaterialTheme.typography.headlineSmall,
+            fontWeight = FontWeight.Bold
+        )
+        Spacer(Modifier.height(8.dp))
+        Text(
+            text = "Введите одноразовый пароль, выданный сервером, для создания доступа.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Spacer(Modifier.height(20.dp))
+        OutlinedTextField(
+            value = code,
+            onValueChange = { code = it },
+            label = { Text("Одноразовый пароль") },
+            singleLine = true,
+            enabled = !isBusy,
+            modifier = Modifier.fillMaxWidth()
+        )
+        Spacer(Modifier.height(16.dp))
+        if (isBusy) {
+            CircularProgressIndicator()
+            Spacer(Modifier.height(8.dp))
+            Text(state.message ?: "Активация...")
+        } else {
+            Button(
+                onClick = {
+                    val intent = controller.prepareVpnIntent()
+                    if (intent != null) {
+                        vpnPermissionLauncher.launch(intent)
+                    } else {
+                        controller.activateWithOtp(code)
+                    }
+                },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Активировать и подключить VPN")
+            }
+        }
+        if (state.phase == AutoVpnPhase.ERROR && state.message != null) {
+            Spacer(Modifier.height(12.dp))
+            Text(
+                text = state.message!!,
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodySmall
+            )
+        }
+    }
+}
+EOF
+
+echo "=== 4. Обновление AndroidManifest.xml, ресурсов и WarpScoutApp.kt ==="
+grep -q "GoBackend" android/app/src/main/AndroidManifest.xml || sed -i '/<\/application>/i \        <service
+            android:name="org.amnezia.awg.backend.GoBackend$VpnService"
+            android:permission="android.permission.BIND_VPN_SERVICE"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.net.VpnService" />
+            </intent-filter>
+        </service>
+' android/app/src/main/AndroidManifest.xml
+
+grep -q "usesCleartextTraffic" android/app/src/main/AndroidManifest.xml || sed -i 's/<application/<application android:usesCleartextTraffic="true"/' android/app/src/main/AndroidManifest.xml
+
+find android/app/src/main/res -name "*.xml" -exec sed -i 's/WarpScout/VPN/g; s/WARP/VPN/g; s/Warp/VPN/g' {} +
+
+python3 - << 'EOF'
+path = "android/app/src/main/java/io/github/openwarpkit/warpscout/ui/WarpScoutApp.kt"
+with open(path, "r") as f:
+    src = f.read()
+
+if "AutoVpnBanner" not in src:
+    src = src.replace(
+        "import androidx.compose.foundation.layout.Box",
+        "import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import io.github.openwarpkit.warpscout.ui.components.AutoVpnBanner
+import io.github.openwarpkit.warpscout.ui.components.OtpActivationScreen"
+    )
+    src = src.replace(
+        "false -> OnboardingScreen(viewModel)",
+        "false -> OtpActivationScreen()"
+    )
+    src = src.replace(
+        "true -> MainNavigation(viewModel)",
+        "true -> Column(Modifier.fillMaxSize()) { AutoVpnBanner(); Box(Modifier.weight(1f)) { MainNavigation(viewModel) } }"
+    )
+    with open(path, "w") as f:
+        f.write(src)
+EOF
+
+echo "=== 5. Сборка Go-библиотеки и APK ==="
+chmod +x scripts/build-mobile.sh android/gradlew
+./scripts/build-mobile.sh
+cd android
+./gradlew assembleDebug
+
+echo "=== ГОТОВО! APK собран: android/app/build/outputs/apk/debug/app-debug.apk ==="

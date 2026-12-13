@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="warp_profiles">WARP profiles</string>
+    <string name="warp_profiles">VPN profiles</string>
     <string name="profile_actions">Profile actions</string>
     <string name="delete_profile">Delete</string>
     <string name="delete_profile_title">Delete profile “%1$s”?</string>
@@ -18,13 +18,13 @@
     <string name="telegram_no">No</string>
     <string name="profile_default_name" translatable="false">Account %1$d</string>
     <string name="telegram" translatable="false">Telegram</string>
-    <string name="app_name">WarpScout</string>
+    <string name="app_name">VPN</string>
     <string name="nav_scan">Scan</string>
     <string name="nav_history">History</string>
     <string name="nav_tools">Tools</string>
     <string name="nav_settings">Settings</string>
     <string name="scan_title">Endpoint scan</string>
-    <string name="scan_description">Test Cloudflare WARP endpoints from this device.</string>
+    <string name="scan_description">Test Cloudflare VPN endpoints from this device.</string>
     <string name="preset_standard">Standard</string>
     <string name="preset_standard_description">Default CLI sampling and verification.</string>
     <string name="preset_durable">Durable</string>
@@ -37,7 +37,7 @@
     <string name="stop_operation">Stop</string>
     <string name="active_operation">Operation in progress</string>
     <string name="phase_preparing">Preparing</string>
-    <string name="phase_registration">Registering WARP account</string>
+    <string name="phase_registration">Registering VPN account</string>
     <string name="phase_port_discovery">Finding reachable ports</string>
     <string name="phase_tunnel_verification">Verifying tunnels</string>
     <string name="phase_speed_test">Measuring endpoint speed</string>
@@ -61,7 +61,7 @@
     <string name="port_scan_open">All open ports</string>
     <string name="port_scan_all">All known ports</string>
     <string name="port_scan_open_notice">Every port found during discovery is verified as a separate endpoint.</string>
-    <string name="port_scan_all_notice">Checks every known WARP port and skips discovery. This is slow and works best with a custom target.</string>
+    <string name="port_scan_all_notice">Checks every known VPN port and skips discovery. This is slow and works best with a custom target.</string>
     <string name="port_scan_per_endpoint">Every endpoint port</string>
     <string name="timeout">Timeout, seconds</string>
     <string name="jobs">Parallel jobs</string>
@@ -96,7 +96,7 @@
     <string name="best_by_speed">Speed</string>
     <string name="best_by_speed_notice">Speed ranking runs the speed test automatically for endpoint candidates selected by subnet and node.</string>
     <string name="speed_test_selection_notice">Measures speed on the best endpoints.</string>
-    <string name="warp_in_warp">WARP-in-WARP</string>
+    <string name="warp_in_warp">VPN-in-VPN</string>
     <string name="through_endpoint">Outer endpoint</string>
     <string name="inner_wg">Inner WG</string>
     <string name="inner_awg">Inner AWG</string>
@@ -132,7 +132,7 @@
     <string name="update_current">This Android build is current</string>
     <string name="no_android_releases">No Android releases have been published yet</string>
     <string name="about">About</string>
-    <string name="about_title">WARPSCOUT for Android</string>
+    <string name="about_title">VPNSCOUT for Android</string>
     <string name="android_version">Android app</string>
     <string name="core_version">Go core</string>
     <string name="upstream_version">Upstream base</string>
@@ -140,16 +140,16 @@
     <string name="credits">Credits</string>
     <string name="credit_project">Project</string>
     <string name="credit_description">Description</string>
-    <string name="independent_notice">This is an independent OpenWarpKit project. It is not an official Android release maintained by the upstream author.</string>
+    <string name="independent_notice">This is an independent OpenVPNKit project. It is not an official Android release maintained by the upstream author.</string>
     <string name="credit_android">Project source code</string>
-    <string name="credit_warpscout">the original WARPSCOUT CLI by Nikita S. (@vernette)</string>
-    <string name="credit_cloudflare">obviously, for WARP itself</string>
+    <string name="credit_warpscout">the original VPNSCOUT CLI by Nikita S. (@vernette)</string>
+    <string name="credit_cloudflare">obviously, for VPN itself</string>
     <string name="credit_speed_test">the fallback port sweep, and measuring RTT and packet loss inside the tunnel</string>
-    <string name="credit_ipv4">the list of IPv4 WARP subnets</string>
-    <string name="credit_ipv6">the list of IPv6 WARP subnets</string>
+    <string name="credit_ipv4">the list of IPv4 VPN subnets</string>
+    <string name="credit_ipv6">the list of IPv6 VPN subnets</string>
     <string name="credit_quic">the QUIC Initial packet builder ported for the quic I1 profile</string>
-    <string name="credit_usque">the MASQUE reimplementation of the WARP client that -p masque is built on</string>
-    <string name="credit_relay">the reverse proxy the WARP account registration fallback runs on</string>
+    <string name="credit_usque">the MASQUE reimplementation of the VPN client that -p masque is built on</string>
+    <string name="credit_relay">the reverse proxy the VPN account registration fallback runs on</string>
     <string name="credit_amnezia">the user-space AmneziaWG implementation</string>
     <string name="credit_bubbletea">the framework behind the live dashboard</string>
     <string name="link_github">GitHub</string>
@@ -164,7 +164,7 @@
     <string name="account_required">Create or import an account first.</string>
     <string name="invalid_account">The selected file is not a valid account JSON.</string>
     <string name="network_lost">Network connection was lost. The operation was interrupted.</string>
-    <string name="notification_channel_operations">WARPSCOUT operations</string>
+    <string name="notification_channel_operations">VPNSCOUT operations</string>
     <string name="notification_channel_description">Progress for local scans and tools</string>
     <string name="notification_preparing">Preparing operation</string>
     <string name="progress">Progress</string>
@@ -211,7 +211,7 @@
     <string name="share_txt">Share</string>
     <string name="save_report_image">Save screenshot</string>
     <string name="share_report_image">Share screenshot</string>
-    <string name="report_image_title">WarpScout for Android</string>
+    <string name="report_image_title">VPN for Android</string>
     <string name="report_image_working">Working</string>
     <string name="report_image_date">Scan</string>
     <string name="show_report_table">Show report table</string>
@@ -256,9 +256,9 @@
     <string name="android_updates">Android updates</string>
     <string name="checking_updates">Checking…</string>
     <string name="notification_channel_updates">App updates</string>
-    <string name="notification_channel_updates_description">New WarpScout versions and completed update downloads</string>
-    <string name="update_available_notification_title">WarpScout update available</string>
-    <string name="update_available_title">A new WarpScout is ready</string>
+    <string name="notification_channel_updates_description">New VPN versions and completed update downloads</string>
+    <string name="update_available_notification_title">VPN update available</string>
+    <string name="update_available_title">A new VPN is ready</string>
     <string name="update_available_message">Version %1$s can be downloaded and installed now.</string>
     <string name="update_now">Update</string>
     <string name="update_later">Not now</string>
@@ -267,27 +267,27 @@
     <string name="update_queued">Queued</string>
     <string name="update_download_paused">Download paused</string>
     <string name="update_verifying_file">Verifying file</string>
-    <string name="downloading_update_message">WarpScout %1$s is downloading in the background. You can leave the app open or switch to another app.</string>
+    <string name="downloading_update_message">VPN %1$s is downloading in the background. You can leave the app open or switch to another app.</string>
     <string name="update_download_progress">%1$.1f of %2$.1f MB</string>
     <string name="update_download_progress_unknown">%1$.1f MB downloaded</string>
     <string name="cancel_download">Cancel download</string>
     <string name="update_ready_title">Ready to install</string>
-    <string name="update_ready_message">WarpScout %1$s has been downloaded and verified.</string>
-    <string name="update_ready_notification">WarpScout %1$s is ready to install</string>
+    <string name="update_ready_message">VPN %1$s has been downloaded and verified.</string>
+    <string name="update_ready_notification">VPN %1$s is ready to install</string>
     <string name="install_update">Install update</string>
-    <string name="install_permission_hint">Android may ask you to allow WarpScout to install this update.</string>
+    <string name="install_permission_hint">Android may ask you to allow VPN to install this update.</string>
     <string name="update_download_failed_title">Couldn’t download the update</string>
-    <string name="update_download_failed_notification">WarpScout %1$s couldn’t be downloaded automatically</string>
+    <string name="update_download_failed_notification">VPN %1$s couldn’t be downloaded automatically</string>
     <string name="retry_download">Try again</string>
     <string name="open_release_page">Open GitHub release</string>
     <string name="update_wait_operation_title">Update is waiting</string>
-    <string name="update_wait_operation_message">Finish the current operation, then update to WarpScout %1$s.</string>
+    <string name="update_wait_operation_message">Finish the current operation, then update to VPN %1$s.</string>
     <string name="update_failure_automatic_download_unavailable">This release has no compatible APK for automatic installation. Open the GitHub release to install it manually.</string>
     <string name="update_failure_update_download_failed">The download was interrupted or rejected. Try again, or open the GitHub release to install manually.</string>
     <string name="update_failure_update_file_invalid">The downloaded file is incomplete. Try downloading it again.</string>
     <string name="update_failure_update_digest_invalid">The downloaded file failed its SHA-256 integrity check. Open the GitHub release instead.</string>
-    <string name="update_failure_update_package_invalid">The downloaded package is not a WarpScout Android build. Open the GitHub release instead.</string>
-    <string name="update_failure_update_version_invalid">The downloaded package is not the selected WarpScout version. Open the GitHub release instead.</string>
+    <string name="update_failure_update_package_invalid">The downloaded package is not a VPN Android build. Open the GitHub release instead.</string>
+    <string name="update_failure_update_version_invalid">The downloaded package is not the selected VPN version. Open the GitHub release instead.</string>
     <string name="update_failure_update_signature_invalid">The update signature doesn’t match the installed app. Install from the GitHub release or your original source.</string>
     <string name="stop_scan_for_update_title">Stop scanning?</string>
     <string name="stop_scan_for_update_message">To start the update, you need to stop the current scan.</string>

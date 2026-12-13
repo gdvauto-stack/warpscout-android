@@ -14,6 +14,7 @@ import io.github.openwarpkit.warpscout.core.CoreBridge
 import io.github.openwarpkit.warpscout.BuildConfig
 import io.github.openwarpkit.warpscout.core.HistoryScanProfile
 import io.github.openwarpkit.warpscout.core.OperationRepository
+import io.github.openwarpkit.warpscout.vpn.AutoVpnController
 import io.github.openwarpkit.warpscout.core.OperationRequest
 import io.github.openwarpkit.warpscout.core.historyScanProfile
 import io.github.openwarpkit.warpscout.data.AccountStore
@@ -67,6 +68,7 @@ class AppViewModel @Inject constructor(
     private val accountStore: AccountStore,
     private val settingsStore: SettingsStore,
     private val operations: OperationRepository,
+    val autoVpnController: AutoVpnController,
     private val historyDao: HistoryDao,
     private val exportManager: ExportManager,
     private val toolResultStore: ToolResultStore,
@@ -450,7 +452,7 @@ class AppViewModel @Inject constructor(
         mutableExportError.value = null
     }
 
-    private fun refreshAccount() {
+    fun refreshAccount() {
         viewModelScope.launch {
             runCatching { accountStore.hasAccount() }
                 .onSuccess { mutableHasAccount.value = it }

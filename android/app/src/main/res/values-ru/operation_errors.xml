@@ -12,7 +12,7 @@
     <string name="issue_wg_no_data_hint">Выберите AWG и повторите сканирование.</string>
     <string name="issue_no_working_address">Рабочие адреса не найдены</string>
     <string name="issue_no_working_address_hint">Попробуйте другой протокол или другую сеть.</string>
-    <string name="issue_no_reachable_ports">Ни один порт WARP не ответил</string>
+    <string name="issue_no_reachable_ports">Ни один порт VPN не ответил</string>
     <string name="issue_no_reachable_ports_hint">Попробуйте другую сеть и повторите сканирование.</string>
     <string name="issue_i1_exhausted">Ни один профиль I1 не дал рабочего туннеля</string>
     <string name="issue_i1_exhausted_hint">Попробуйте поиск параметров AWG в инструментах или смените сеть.</string>
@@ -30,9 +30,9 @@
     <string name="issue_network_lost_hint">Когда интернет появится, запустите операцию снова.</string>
     <string name="issue_operation_active">Другая операция ещё выполняется</string>
     <string name="issue_operation_active_hint">Дождитесь её завершения или остановите её.</string>
-    <string name="issue_account_required">Нужен аккаунт WARP</string>
+    <string name="issue_account_required">Нужен аккаунт VPN</string>
     <string name="issue_account_required_hint">Создайте аккаунт или импортируйте его из файла.</string>
-    <string name="issue_invalid_account">Не удалось прочитать аккаунт WARP</string>
+    <string name="issue_invalid_account">Не удалось прочитать аккаунт VPN</string>
     <string name="issue_invalid_account_hint">Выберите сохранённый JSON-файл аккаунта или создайте новый аккаунт.</string>
     <string name="issue_masque_account_missing">В аккаунте нет данных для MASQUE</string>
     <string name="issue_masque_account_missing_hint">Выберите аккаунт с поддержкой MASQUE или используйте AWG.</string>
@@ -54,7 +54,7 @@
     <string name="issue_registration_unreachable_hint">Проверьте подключение и повторите попытку. Если ошибка повторится, смените сеть.</string>
     <string name="issue_registration_response">Сервер не вернул данные аккаунта</string>
     <string name="issue_registration_response_hint">Повторите регистрацию позже.</string>
-    <string name="issue_registration_failed">Не удалось зарегистрировать аккаунт WARP</string>
+    <string name="issue_registration_failed">Не удалось зарегистрировать аккаунт VPN</string>
     <string name="issue_registration_failed_hint">Повторите регистрацию или импортируйте сохранённый аккаунт.</string>
     <string name="issue_account_encoding_failed">Не удалось сохранить аккаунт</string>
     <string name="issue_account_encoding_failed_hint">Проверьте список профилей. Если аккаунта там нет, повторите регистрацию.</string>
@@ -146,11 +146,11 @@
     <string name="issue_share_failed_hint">Сохраните файл и отправьте его из приложения для работы с файлами.</string>
     <string name="issue_open_failed">Не удалось открыть файл</string>
     <string name="issue_open_failed_hint">Сохраните его и выберите приложение, которое поддерживает этот формат.</string>
-    <string name="issue_core_unavailable">Версия приложения несовместима с ядром WarpScout</string>
+    <string name="issue_core_unavailable">Версия приложения несовместима с ядром VPN</string>
     <string name="issue_core_unavailable_hint">Установите актуальную версию приложения.</string>
     <string name="issue_invalid_request">Не удалось прочитать запрос приложения</string>
     <string name="issue_invalid_request_hint">Откройте экран заново и повторите действие.</string>
-    <string name="issue_core_panic">Ядро WarpScout неожиданно остановилось</string>
+    <string name="issue_core_panic">Ядро VPN неожиданно остановилось</string>
     <string name="issue_core_panic_hint">Откройте приложение заново и повторите действие.</string>
     <string name="issue_operation_failed">Не удалось завершить операцию</string>
     <string name="issue_operation_failed_hint">Повторите действие. Если ошибка повторится, перезапустите приложение.</string>

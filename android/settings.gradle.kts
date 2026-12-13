@@ -15,4 +15,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "warpscout-android"
-include(":app")
+include(":app", ":awg-tunnel")

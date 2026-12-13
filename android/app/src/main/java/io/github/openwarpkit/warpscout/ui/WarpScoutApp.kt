@@ -10,6 +10,13 @@ import androidx.compose.animation.ExitTransition
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import io.github.openwarpkit.warpscout.ui.components.AutoVpnBanner
+import io.github.openwarpkit.warpscout.ui.components.SimpleVpnHomeScreen
+import io.github.openwarpkit.warpscout.ui.components.OtpActivationScreen
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -60,7 +67,9 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.compose.runtime.LaunchedEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.openwarpkit.warpscout.vpn.AutoVpnPhase
 import androidx.navigation.NavType
 import androidx.navigation.NamedNavArgument
 import androidx.navigation.NavHostController
@@ -129,8 +138,16 @@ fun WarpScoutApp(viewModel: AppViewModel = hiltViewModel()) {
                     null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         CircularProgressIndicator()
                     }
-                    false -> OnboardingScreen(viewModel)
-                    true -> MainNavigation(viewModel)
+                    false -> {
+            val vpnUi by viewModel.autoVpnController.uiState.collectAsStateWithLifecycle()
+            LaunchedEffect(vpnUi.phase) { viewModel.refreshAccount() }
+            OtpActivationScreen(viewModel.autoVpnController)
+        }
+                    true -> {
+            var expertMode by rememberSaveable { mutableStateOf(false) }
+            if (!expertMode) SimpleVpnHomeScreen(viewModel.autoVpnController) { expertMode = true }
+            else Column(Modifier.fillMaxSize()) { AutoVpnBanner(viewModel.autoVpnController) { expertMode = false }; Box(Modifier.weight(1f)) { MainNavigation(viewModel) } }
+        }
                 }
                 if (updateDownloadState is UpdateDownloadState.Idle) {
                     updatePrompt?.let { update ->

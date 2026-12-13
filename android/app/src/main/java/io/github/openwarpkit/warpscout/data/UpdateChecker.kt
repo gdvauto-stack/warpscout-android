@@ -35,7 +35,8 @@ data class AndroidRelease(
 )
 
 class UpdateChecker @Inject constructor() {
-    suspend fun check(): UpdateResult = withContext(Dispatchers.IO) {
+    suspend fun check(): UpdateResult = UpdateResult(BuildConfig.VERSION_NAME, "", false, false)
+    private suspend fun disabledCheck(): UpdateResult = withContext(Dispatchers.IO) {
         val connection = URL(RELEASES_URL).openConnection() as HttpURLConnection
         connection.connectTimeout = 5_000
         connection.readTimeout = 5_000

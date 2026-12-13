@@ -144,6 +144,8 @@ dependencies {
     ksp("androidx.room:room-compiler:2.8.4")
     implementation("androidx.datastore:datastore-preferences:1.2.1")
 
+    implementation(project(":awg-tunnel"))
+
     val mobileAar = file("libs/warpscout.aar")
     if (mobileAar.isFile) {
         implementation(files(mobileAar))

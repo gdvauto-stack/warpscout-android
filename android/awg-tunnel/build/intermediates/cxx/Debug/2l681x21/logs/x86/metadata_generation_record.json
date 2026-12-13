@@ -1,0 +1,17 @@
+[
+{
+  "message": "Start JSON generation. Platform version: 26 min SDK version: x86",
+  "file": "/workspaces/warpscout-android/android/awg-tunnel/tools/CMakeLists.txt",
+  "tag": "debug|x86"
+},
+{
+  "message": "JSON \u0027/workspaces/warpscout-android/android/awg-tunnel/.cxx/Debug/2l681x21/x86/android_gradle_build.json\u0027 was up-to-date",
+  "file": "/workspaces/warpscout-android/android/awg-tunnel/tools/CMakeLists.txt",
+  "tag": "debug|x86"
+},
+{
+  "message": "JSON generation completed without problems",
+  "file": "/workspaces/warpscout-android/android/awg-tunnel/tools/CMakeLists.txt",
+  "tag": "debug|x86"
+}
+]

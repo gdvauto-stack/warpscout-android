@@ -12,7 +12,7 @@
     <string name="issue_wg_no_data_hint">Select AWG and run the scan again.</string>
     <string name="issue_no_working_address">No working addresses found</string>
     <string name="issue_no_working_address_hint">Try another protocol or network.</string>
-    <string name="issue_no_reachable_ports">No WARP ports responded</string>
+    <string name="issue_no_reachable_ports">No VPN ports responded</string>
     <string name="issue_no_reachable_ports_hint">Switch networks and run the scan again.</string>
     <string name="issue_i1_exhausted">None of the I1 profiles produced a working tunnel</string>
     <string name="issue_i1_exhausted_hint">Try the AWG parameter search in Tools or switch networks.</string>
@@ -30,9 +30,9 @@
     <string name="issue_network_lost_hint">Start the operation again once you’re back online.</string>
     <string name="issue_operation_active">Another operation is running</string>
     <string name="issue_operation_active_hint">Wait for it to finish or stop it first.</string>
-    <string name="issue_account_required">A WARP account is required</string>
+    <string name="issue_account_required">A VPN account is required</string>
     <string name="issue_account_required_hint">Create an account or import one from a file.</string>
-    <string name="issue_invalid_account">Couldn’t read the WARP account</string>
+    <string name="issue_invalid_account">Couldn’t read the VPN account</string>
     <string name="issue_invalid_account_hint">Select a saved account JSON file or create an account.</string>
     <string name="issue_masque_account_missing">This account has no MASQUE credentials</string>
     <string name="issue_masque_account_missing_hint">Select an account with MASQUE credentials or use AWG.</string>
@@ -54,7 +54,7 @@
     <string name="issue_registration_unreachable_hint">Check your connection and try again. If it still fails, switch networks.</string>
     <string name="issue_registration_response">The server didn’t return usable account details</string>
     <string name="issue_registration_response_hint">Try registering again later.</string>
-    <string name="issue_registration_failed">Couldn’t register a WARP account</string>
+    <string name="issue_registration_failed">Couldn’t register a VPN account</string>
     <string name="issue_registration_failed_hint">Try registering again or import a saved account.</string>
     <string name="issue_account_encoding_failed">Couldn’t save the account</string>
     <string name="issue_account_encoding_failed_hint">Check your profiles. If the account is missing, try registering again.</string>
@@ -146,11 +146,11 @@
     <string name="issue_share_failed_hint">Save the file and share it from your file manager.</string>
     <string name="issue_open_failed">Couldn’t open the file</string>
     <string name="issue_open_failed_hint">Save it and open it with an app that supports this format.</string>
-    <string name="issue_core_unavailable">This app version can’t use the WarpScout core</string>
+    <string name="issue_core_unavailable">This app version can’t use the VPN core</string>
     <string name="issue_core_unavailable_hint">Install the latest version of the app.</string>
     <string name="issue_invalid_request">Couldn’t read the app’s request</string>
     <string name="issue_invalid_request_hint">Reopen the screen and try again.</string>
-    <string name="issue_core_panic">The WarpScout core stopped unexpectedly</string>
+    <string name="issue_core_panic">The VPN core stopped unexpectedly</string>
     <string name="issue_core_panic_hint">Reopen the app and try again.</string>
     <string name="issue_operation_failed">Couldn’t finish the operation</string>
     <string name="issue_operation_failed_hint">Try again. If it happens again, restart the app.</string>
