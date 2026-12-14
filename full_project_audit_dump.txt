@@ -1,0 +1,1852 @@
+]633;E;echo "=== ПОЛНЫЙ ДАМП ПРОЕКТА WARPSCOUT-ANDROID ===";9b3814f8-bc01-4f17-811b-2950ec3df8d4]633;C=== ПОЛНЫЙ ДАМП ПРОЕКТА WARPSCOUT-ANDROID ===
+Mon Dec 14 10:38:33 UTC 2026
+
+=== 1. СТРУКТУРА ПРОЕКТА И СТАТУС GIT ===
+## android...origin/android
+?? full_project_audit_dump.txt
+7e789630 Release 1.0.11
+5ac3abcc Release 1.0.10
+48d0288c Release 1.0.10
+a05226dc Release 1.0.9
+4523f7a2 Release 1.0.8
+225db698 Release 1.0.7
+1674cdd8 Release 1.0.6
+5cfef696 Release 1.0.5
+.
+./Dockerfile
+./LICENSE
+./README.md
+./README_EN.md
+./android
+./android/app
+./android/app/libs
+./android/app/libs/warpscout-sources.jar
+./android/app/libs/warpscout.aar
+./android/app/proguard-rules.pro
+./android/app/schemas
+./android/app/schemas/io.github.openwarpkit.warpscout.data.WarpScoutDatabase
+./android/app/src
+./android/app/src/androidTest
+./android/app/src/main
+./android/app/src/test
+./android/awg-tunnel
+./android/awg-tunnel/src
+./android/awg-tunnel/src/main
+./android/awg-tunnel/src/test
+./android/awg-tunnel/tools
+./android/awg-tunnel/tools/CMakeLists.txt
+./android/awg-tunnel/tools/amneziawg-tools
+./android/awg-tunnel/tools/elf-cleaner
+./android/awg-tunnel/tools/libwg-go
+./android/awg-tunnel/tools/ndk-compat
+./android/gradle
+./android/gradle.properties
+./android/gradle/wrapper
+./android/gradle/wrapper/gradle-wrapper.jar
+./android/gradle/wrapper/gradle-wrapper.properties
+./android/gradlew
+./android/gradlew.bat
+./android/local.properties
+./android/settings.gradle.kts
+./build_codespaces.txt
+./core
+./core/engine.go
+./core/engine_test.go
+./core/types.go
+./core/unavailable.go
+./docs
+./docs/design
+./docs/design/DESIGN.md
+./docs/development
+./docs/development/AGENTS.md
+./docs/development/UPSTREAM.md
+./docs/en
+./docs/en/account.md
+./docs/en/blocking.md
+./docs/en/configs.md
+./docs/en/docker.md
+./docs/en/how-it-works.md
+./docs/en/masque.md
+./docs/en/socks.md
+./docs/en/troubleshooting.md
+./docs/en/warp-in-warp.md
+./docs/legal
+./docs/legal/THIRD_PARTY_NOTICES.md
+./docs/product
+./docs/product/PRODUCT.md
+./docs/releases
+./docs/releases/DEPLOYMENT_LOG.md
+./docs/ru
+./docs/ru/account.md
+./docs/ru/blocking.md
+./docs/ru/configs.md
+./docs/ru/docker.md
+./docs/ru/how-it-works.md
+./docs/ru/masque.md
+./docs/ru/socks.md
+./docs/ru/troubleshooting.md
+./docs/ru/warp-in-warp.md
+./docs/screenshots
+./docs/screenshots/dark
+./docs/screenshots/dark/best-endpoint.png
+./docs/screenshots/dark/expert.png
+./docs/screenshots/dark/history.png
+./docs/screenshots/dark/onboarding.png
+./docs/screenshots/dark/progress.png
+./docs/screenshots/dark/results-nodes.png
+./docs/screenshots/dark/results.png
+./docs/screenshots/dark/scan.png
+./docs/screenshots/dark/settings.png
+./docs/screenshots/dark/tools.png
+./docs/screenshots/light
+./docs/screenshots/light/best-endpoint.png
+./docs/screenshots/light/expert.png
+./docs/screenshots/light/history.png
+./docs/screenshots/light/onboarding.png
+./docs/screenshots/light/progress.png
+./docs/screenshots/light/results-nodes.png
+./docs/screenshots/light/results.png
+./docs/screenshots/light/scan.png
+./docs/screenshots/light/settings.png
+./docs/screenshots/light/tools.png
+./fix_and_build.sh
+./full_project_audit_dump.txt
+./go.mod
+./go.sum
+./install.sh
+./internal
+./internal/warpscout
+./internal/warpscout/argv.go
+./internal/warpscout/argv_android.go
+./internal/warpscout/argv_other.go
+./internal/warpscout/bind.go
+./internal/warpscout/bind_linux.go
+./internal/warpscout/bind_other.go
+./internal/warpscout/cli.go
+./internal/warpscout/console_other.go
+./internal/warpscout/console_windows.go
+./internal/warpscout/discovery.go
+./internal/warpscout/dns_android.go
+./internal/warpscout/failure_reason.go
+./internal/warpscout/findjunk.go
+./internal/warpscout/findsni.go
+./internal/warpscout/flags.go
+./internal/warpscout/geo.go
+./internal/warpscout/i1gen.go
+./internal/warpscout/i1gen_test.go
+./internal/warpscout/json.go
+./internal/warpscout/junk_i1.go
+./internal/warpscout/main.go
+./internal/warpscout/masque.go
+./internal/warpscout/meta.go
+./internal/warpscout/mobile_backend.go
+./internal/warpscout/mobile_backend_test.go
+./internal/warpscout/nest.go
+./internal/warpscout/pools.go
+./internal/warpscout/quic.go
+./internal/warpscout/register.go
+./internal/warpscout/report.go
+./internal/warpscout/scan_i1.go
+./internal/warpscout/scan_i1_test.go
+./internal/warpscout/socks.go
+./internal/warpscout/telegram.go
+./internal/warpscout/telegram_test.go
+./internal/warpscout/tui.go
+./internal/warpscout/tui_test.go
+./internal/warpscout/tunnel.go
+./internal/warpscout/ui.go
+./internal/warpscout/version.go
+./internal/warpscout/warp.go
+./internal/warpscout/warp_test.go
+./internal/warpscout/wgconf.go
+./internal/warpscout/workers.go
+./keystore
+./keystore/release.keystore
+./main.go
+./mobileapi
+./mobileapi/bridge.go
+./mobileapi/bridge_test.go
+./release.sh
+./scan_hang_check.txt
+./schema
+./schema/warpscout-v1.schema.json
+./scripts
+./scripts/build-android-local.ps1
+./scripts/build-mobile.ps1
+./scripts/build-mobile.sh
+./scripts/check-readme.mjs
+./scripts/check-upstream-sync.mjs
+
+=== 2. РЕЛИЗЫ НА GITHUB ===
+WarpScout Android 1.0.11	Latest	android-v1.0.11	2026-12-14T10:37:21Z
+WarpScout Android 1.0.10		android-v1.0.10	2026-12-14T09:36:56Z
+WarpScout Android 1.0.9		android-v1.0.9	2026-12-14T09:19:39Z
+WarpScout Android 1.0.8		android-v1.0.8	2026-12-14T09:05:08Z
+WarpScout Android 1.0.7		android-v1.0.7	2026-12-14T08:51:07Z
+WarpScout Android 1.0.6		android-v1.0.6	2026-12-14T08:36:26Z
+WarpScout Android 1.0.5		android-v1.0.5	2026-12-14T08:20:30Z
+WarpScout Android 1.0.4		android-v1.0.4	2026-12-14T08:03:14Z
+WarpScout Android 1.0.3		android-v1.0.3	2026-12-14T07:45:30Z
+OneTap v1.0.2		android-v1.0.2	2026-12-13T20:44:54Z
+
+=== 3. ПОЛНЫЙ КОД КЛЮЧЕВЫХ ФАЙЛОВ ===
+============================================================
+FILE: release.sh
+============================================================
+#!/usr/bin/env bash
+set -euo pipefail
+VER="${1:?Укажите версию}"
+CLEAN_VER="${VER#v}"
+TAG="android-v${CLEAN_VER}"
+REPO="gdvauto-stack/warpscout-android"
+APK_DIR="android/app/build/outputs/apk/release"
+
+IFS='.' read -r MAJ MIN PAT <<< "$CLEAN_VER"
+VER_CODE=$((MAJ * 1000000 + MIN * 1000 + PAT))
+
+rm -rf dist android_*.txt project_handoff_dump*.txt network_switch_debug*.txt full_vpn_diag*.txt today_audit_report*.txt
+node scripts/check-readme.mjs
+git add -A
+git commit -m "Release ${CLEAN_VER}" || true
+git pull --rebase origin android
+git push origin android
+git tag -f -a "$TAG" -m "Release ${CLEAN_VER}"
+git push -f origin "$TAG"
+
+env ANDROID_KEYSTORE_PATH="$(pwd)/keystore/release.keystore" \
+    ANDROID_KEY_ALIAS="autovpn" \
+    ANDROID_KEYSTORE_PASSWORD="android" \
+    ANDROID_KEY_PASSWORD="android" \
+    WARPSCOUT_VERSION_NAME="$CLEAN_VER" \
+    WARPSCOUT_VERSION_CODE="$VER_CODE" \
+    bash -c 'cd android && ./gradlew --stop && ./gradlew assembleRelease --no-daemon --max-workers=2 -Dorg.gradle.jvmargs="-Xmx2g -XX:MaxMetaspaceSize=512m"'
+
+mkdir -p dist
+cp "$APK_DIR/app-arm64-v8a-release.apk" "dist/warpscout-android_${CLEAN_VER}_arm64-v8a.apk"
+cp "$APK_DIR/app-armeabi-v7a-release.apk" "dist/warpscout-android_${CLEAN_VER}_armeabi-v7a.apk"
+cp "$APK_DIR/app-x86_64-release.apk" "dist/warpscout-android_${CLEAN_VER}_x86_64.apk"
+cp "$APK_DIR/app-universal-release.apk" "dist/warpscout-android_${CLEAN_VER}_universal.apk"
+
+gh release delete "$TAG" -R "$REPO" -y 2>/dev/null || true
+gh release create "$TAG" dist/*.apk -R "$REPO" --title "WarpScout Android ${CLEAN_VER}" --notes "Релиз ${CLEAN_VER}: исправлено автообновление в приложении и работа Telegram (IPv4 + проверка DC)"
+rm -rf dist
+
+============================================================
+FILE: android/app/build.gradle.kts
+============================================================
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
+plugins {
+    id("com.android.application")
+    id("org.jetbrains.kotlin.plugin.compose")
+    id("com.google.devtools.ksp")
+    id("com.google.dagger.hilt.android")
+    id("androidx.room")
+}
+
+val releaseKeystore = providers.environmentVariable("ANDROID_KEYSTORE_PATH")
+val releaseKeyAlias = providers.environmentVariable("ANDROID_KEY_ALIAS")
+val releaseStorePassword = providers.environmentVariable("ANDROID_KEYSTORE_PASSWORD")
+val releaseKeyPassword = providers.environmentVariable("ANDROID_KEY_PASSWORD")
+val debugKeystore = providers.environmentVariable("WARPSCOUT_DEBUG_KEYSTORE")
+val versionNameValue = providers.environmentVariable("WARPSCOUT_VERSION_NAME").orElse("0.1.0-dev")
+val versionCodeValue = providers.environmentVariable("WARPSCOUT_VERSION_CODE").map(String::toInt).orElse(1)
+val upstreamTag = providers.environmentVariable("WARPSCOUT_UPSTREAM_TAG").orElse("v0.19.0")
+val upstreamCommit = providers.environmentVariable("WARPSCOUT_UPSTREAM_COMMIT").orElse("2ffee8f")
+
+android {
+    namespace = "io.github.openwarpkit.warpscout"
+    compileSdk = 37
+    ndkVersion = "28.2.13676358"
+
+    defaultConfig {
+        applicationId = "io.github.openwarpkit.warpscout"
+        minSdk = 26
+        targetSdk = 37
+        versionCode = versionCodeValue.get()
+        versionName = versionNameValue.get()
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        buildConfigField("String", "UPSTREAM_TAG", "\"${upstreamTag.get()}\"")
+        buildConfigField("String", "UPSTREAM_COMMIT", "\"${upstreamCommit.get()}\"")
+        ndk {
+            abiFilters += setOf("arm64-v8a", "armeabi-v7a", "x86_64")
+        }
+    }
+
+    signingConfigs {
+        if (debugKeystore.isPresent) {
+            getByName("debug") {
+                storeFile = file(debugKeystore.get())
+            }
+        }
+        if (releaseKeystore.isPresent) {
+            create("release") {
+                storeFile = file(releaseKeystore.get())
+                keyAlias = releaseKeyAlias.get()
+                storePassword = releaseStorePassword.get()
+                keyPassword = releaseKeyPassword.get()
+            }
+        }
+    }
+
+    buildTypes {
+        debug {
+            applicationIdSuffix = ".debug"
+            versionNameSuffix = "-debug"
+        }
+        release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles("proguard-rules.pro")
+            if (releaseKeystore.isPresent) {
+                signingConfig = signingConfigs.getByName("release")
+            }
+        }
+    }
+
+    splits {
+        abi {
+            isEnable = true
+            reset()
+            include("arm64-v8a", "armeabi-v7a", "x86_64")
+            isUniversalApk = true
+        }
+    }
+
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    packaging {
+        jniLibs {
+            useLegacyPackaging = false
+        }
+        resources {
+            excludes += setOf("META-INF/DEPENDENCIES", "META-INF/LICENSE*", "META-INF/NOTICE*")
+        }
+    }
+
+    androidResources {
+        localeFilters += listOf("en", "ru")
+    }
+
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget.set(JvmTarget.JVM_17)
+        freeCompilerArgs.add("-Xannotation-default-target=param-property")
+    }
+}
+
+room {
+    schemaDirectory("$projectDir/schemas")
+}
+
+dependencies {
+    val composeBom = platform("androidx.compose:compose-bom:2026.06.00")
+    implementation(composeBom)
+    androidTestImplementation(composeBom)
+
+    implementation("androidx.activity:activity-compose:1.13.0")
+    implementation("androidx.appcompat:appcompat:1.8.0")
+    implementation("androidx.core:core-ktx:1.19.0")
+    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.11.0")
+    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.11.0")
+    implementation("androidx.navigation:navigation-compose:2.9.8")
+    implementation("androidx.compose.foundation:foundation")
+    implementation("androidx.compose.material3:material3")
+    implementation("androidx.compose.material:material-icons-extended")
+    implementation("androidx.compose.ui:ui")
+    implementation("androidx.compose.ui:ui-tooling-preview")
+    debugImplementation("androidx.compose.ui:ui-tooling")
+
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
+    implementation("com.google.dagger:hilt-android:2.60.1")
+    ksp("com.google.dagger:hilt-compiler:2.60.1")
+    implementation("androidx.hilt:hilt-navigation-compose:1.4.0")
+
+    implementation("androidx.room:room-runtime:2.8.4")
+    implementation("androidx.room:room-ktx:2.8.4")
+    ksp("androidx.room:room-compiler:2.8.4")
+    implementation("androidx.datastore:datastore-preferences:1.2.1")
+
+    implementation(project(":awg-tunnel"))
+
+    val mobileAar = file("libs/warpscout.aar")
+    if (mobileAar.isFile) {
+        implementation(files(mobileAar))
+    }
+
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0")
+    testImplementation("androidx.room:room-testing:2.8.4")
+    androidTestImplementation("androidx.test.ext:junit:1.3.0")
+    androidTestImplementation("androidx.test.espresso:espresso-core:3.7.0")
+    androidTestImplementation("androidx.compose.ui:ui-test-junit4")
+    debugImplementation("androidx.compose.ui:ui-test-manifest")
+}
+
+============================================================
+FILE: android/app/proguard-rules.pro
+============================================================
+-keep class mobileapi.** { *; }
+-keepattributes *Annotation*
+-dontwarn androidx.window.extensions.**
+-dontwarn androidx.window.sidecar.**
+
+-keep class org.amnezia.awg.** { *; }
+-dontwarn org.amnezia.awg.**
+
+============================================================
+FILE: android/app/src/main/AndroidManifest.xml
+============================================================
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+    <application
+        android:name=".WarpScoutApplication"
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="false"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:localeConfig="@xml/locales_config"
+        android:networkSecurityConfig="@xml/network_security_config"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.VPN"
+        android:usesCleartextTraffic="true">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <service
+            android:name=".service.OperationService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Local WARP endpoint scanning and loopback SOCKS operation" />
+        </service>
+
+        <service
+            android:name="androidx.appcompat.app.AppLocalesMetadataHolderService"
+            android:enabled="false"
+            android:exported="false">
+            <meta-data
+                android:name="autoStoreLocales"
+                android:value="true" />
+        </service>
+
+        <receiver
+            android:name=".service.UpdateNotificationReceiver"
+            android:exported="false" />
+
+        <receiver
+            android:name=".service.UpdateDownloadCompleteReceiver"
+            android:exported="true"
+            android:permission="android.permission.SEND_DOWNLOAD_COMPLETED_INTENTS">
+            <intent-filter>
+                <action android:name="android.intent.action.DOWNLOAD_COMPLETE" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
+            android:name=".vpn.VpnBootReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.files"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+
+        <service
+            android:name="org.amnezia.awg.backend.GoBackend$VpnService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse"
+            android:permission="android.permission.BIND_VPN_SERVICE"
+            android:process=":vpn"
+            android:stopWithTask="false">
+            <intent-filter>
+                <action android:name="android.net.VpnService" />
+            </intent-filter>
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Encrypted AmneziaWG VPN tunnel service" />
+        </service>
+
+        <service
+            android:name=".vpn.VpnBridgeService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse"
+            android:process=":vpn"
+            android:stopWithTask="false">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="VPN tunnel lifecycle manager and keepalive bridge" />
+        </service>
+
+    </application>
+
+</manifest>
+
+============================================================
+FILE: android/app/src/main/java/io/github/openwarpkit/warpscout/vpn/VpnBridgeService.kt
+============================================================
+package io.github.openwarpkit.warpscout.vpn
+
+import android.app.AlarmManager
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.app.Service
+import android.content.Context
+import android.content.Intent
+import android.content.pm.ServiceInfo
+import android.os.Build
+import android.os.IBinder
+import android.os.PowerManager
+import android.os.SystemClock
+import androidx.core.app.NotificationCompat
+import androidx.core.app.ServiceCompat
+import io.github.openwarpkit.warpscout.MainActivity
+import io.github.openwarpkit.warpscout.R
+import org.amnezia.awg.backend.GoBackend
+import org.amnezia.awg.backend.Tunnel
+import org.amnezia.awg.config.Config
+import java.io.BufferedReader
+import java.io.StringReader
+import java.util.concurrent.Executors
+
+class VpnBridgeService : Service() {
+    companion object {
+        const val ACTION_CONNECT = "io.github.openwarpkit.warpscout.vpn.ACTION_CONNECT"
+        const val ACTION_DISCONNECT = "io.github.openwarpkit.warpscout.vpn.ACTION_DISCONNECT"
+        const val ACTION_RESTORE = "io.github.openwarpkit.warpscout.vpn.ACTION_RESTORE"
+        const val ACTION_STATE_CHANGED = "io.github.openwarpkit.warpscout.vpn.ACTION_STATE_CHANGED"
+        const val EXTRA_CONFIG = "config"
+        const val EXTRA_STATE = "state"
+        const val EXTRA_ERROR = "error"
+
+        private const val CHANNEL_ID = "vpn_tunnel_persistent"
+        private const val NOTIFICATION_ID = 2001
+        private const val PREFS_VPN_PROC = "vpn_process_state"
+        private const val KEY_SHOULD_RUN = "should_run"
+        private const val KEY_ACTIVE_CONFIG = "active_config"
+    }
+
+    private val executor = Executors.newSingleThreadExecutor()
+    private val backend: GoBackend by lazy { GoBackend(applicationContext) }
+    private val vpnPrefs by lazy { getSharedPreferences(PREFS_VPN_PROC, Context.MODE_PRIVATE) }
+
+    private val tunnel = object : Tunnel {
+        override fun getName(): String = "AutoVpnTunnel"
+        override fun onStateChange(newState: Tunnel.State) {
+            sendStateBroadcast(newState.name)
+            if (newState == Tunnel.State.UP) {
+                promoteToForeground("VPN подключен и защищён")
+            }
+        }
+    }
+
+    override fun onCreate() {
+        super.onCreate()
+        createNotificationChannel()
+    }
+
+    override fun onBind(intent: Intent?): IBinder? = null
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        val action = intent?.action
+        if (action != ACTION_DISCONNECT) {
+            promoteToForeground("Поддержание VPN-соединения...")
+        }
+
+        when (action) {
+            ACTION_CONNECT -> {
+                val cfgText = intent.getStringExtra(EXTRA_CONFIG)
+                if (cfgText.isNullOrBlank()) {
+                    if (!vpnPrefs.getBoolean(KEY_SHOULD_RUN, false)) stopForegroundAndSelf()
+                    return START_NOT_STICKY
+                }
+                vpnPrefs.edit()
+                    .putBoolean(KEY_SHOULD_RUN, true)
+                    .putString(KEY_ACTIVE_CONFIG, cfgText)
+                    .commit()
+                connectInternal(cfgText)
+            }
+            ACTION_RESTORE, null -> {
+                val shouldRun = vpnPrefs.getBoolean(KEY_SHOULD_RUN, false)
+                val savedCfg = vpnPrefs.getString(KEY_ACTIVE_CONFIG, null)
+                if (shouldRun && !savedCfg.isNullOrBlank()) {
+                    connectInternal(savedCfg)
+                } else {
+                    stopForegroundAndSelf()
+                    return START_NOT_STICKY
+                }
+            }
+            ACTION_DISCONNECT -> {
+                vpnPrefs.edit().putBoolean(KEY_SHOULD_RUN, false).commit()
+                executor.execute {
+                    runCatching { backend.setState(tunnel, Tunnel.State.DOWN, null) }
+                    sendStateBroadcast("DOWN")
+                    stopForegroundAndSelf()
+                }
+                return START_NOT_STICKY
+            }
+        }
+        return START_STICKY
+    }
+
+    override fun onTaskRemoved(rootIntent: Intent?) {
+        if (vpnPrefs.getBoolean(KEY_SHOULD_RUN, false)) {
+            val restartIntent = Intent(applicationContext, VpnBridgeService::class.java).apply {
+                action = ACTION_RESTORE
+            }
+            val pi = PendingIntent.getService(
+                applicationContext,
+                2002,
+                restartIntent,
+                PendingIntent.FLAG_ONE_SHOT or PendingIntent.FLAG_IMMUTABLE
+            )
+            val am = getSystemService(Context.ALARM_SERVICE) as AlarmManager
+            am.set(AlarmManager.ELAPSED_REALTIME, SystemClock.elapsedRealtime() + 1000L, pi)
+        }
+        super.onTaskRemoved(rootIntent)
+    }
+
+    override fun onDestroy() {
+        executor.shutdownNow()
+        super.onDestroy()
+    }
+
+    private fun connectInternal(cfgText: String) {
+        executor.execute {
+            val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
+            val wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "$packageName:VpnConnectLock").apply {
+                setReferenceCounted(false)
+                acquire(20_000L)
+            }
+            try {
+                val cfg = Config.parse(BufferedReader(StringReader(cfgText)))
+                if (backend.getState(tunnel) == Tunnel.State.UP) {
+                    backend.setState(tunnel, Tunnel.State.DOWN, null)
+                }
+                backend.setState(tunnel, Tunnel.State.UP, cfg)
+                promoteToForeground("VPN подключен")
+                sendStateBroadcast("UP")
+            } catch (t: Throwable) {
+                sendStateBroadcast(
+                    state = "ERROR",
+                    error = "${t.javaClass.simpleName}: ${t.message ?: t.cause?.message ?: "Ошибка запуска"}"
+                )
+            } finally {
+                if (wakeLock.isHeld) wakeLock.release()
+            }
+        }
+    }
+
+    private fun sendStateBroadcast(state: String, error: String? = null) {
+        sendBroadcast(Intent(ACTION_STATE_CHANGED).apply {
+            setPackage(packageName)
+            putExtra(EXTRA_STATE, state)
+            if (error != null) putExtra(EXTRA_ERROR, error)
+        })
+    }
+
+    private fun promoteToForeground(statusText: String) {
+        val notification = buildNotification(statusText)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            ServiceCompat.startForeground(
+                this,
+                NOTIFICATION_ID,
+                notification,
+                ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
+            )
+        } else {
+            startForeground(NOTIFICATION_ID, notification)
+        }
+    }
+
+    private fun stopForegroundAndSelf() {
+        ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
+        stopSelf()
+    }
+
+    private fun buildNotification(statusText: String): Notification {
+        val openAppIntent = PendingIntent.getActivity(
+            this,
+            0,
+            Intent(this, MainActivity::class.java),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        val stopIntent = PendingIntent.getService(
+            this,
+            1,
+            Intent(this, VpnBridgeService::class.java).setAction(ACTION_DISCONNECT),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        return NotificationCompat.Builder(this, CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_status)
+            .setContentTitle(getString(R.string.app_name))
+            .setContentText(statusText)
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setCategory(NotificationCompat.CATEGORY_SERVICE)
+            .setPriority(NotificationCompat.PRIORITY_LOW)
+            .setContentIntent(openAppIntent)
+            .addAction(0, "Отключить", stopIntent)
+            .build()
+    }
+
+    private fun createNotificationChannel() {
+        val channel = NotificationChannel(
+            CHANNEL_ID,
+            "Состояние VPN-туннеля",
+            NotificationManager.IMPORTANCE_LOW
+        ).apply {
+            description = "Постоянное уведомление для защиты VPN от выгрузки системой"
+            setShowBadge(false)
+        }
+        getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
+    }
+}
+
+============================================================
+FILE: android/app/src/main/java/io/github/openwarpkit/warpscout/vpn/VpnBootReceiver.kt
+============================================================
+package io.github.openwarpkit.warpscout.vpn
+
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.net.VpnService
+import androidx.core.content.ContextCompat
+
+class VpnBootReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        val action = intent.action ?: return
+        if (action != Intent.ACTION_BOOT_COMPLETED && action != Intent.ACTION_MY_PACKAGE_REPLACED) return
+        if (VpnService.prepare(context) != null) return
+
+        val serviceIntent = Intent(context, VpnBridgeService::class.java).apply {
+            this.action = VpnBridgeService.ACTION_RESTORE
+        }
+        runCatching {
+            ContextCompat.startForegroundService(context, serviceIntent)
+        }
+    }
+}
+
+============================================================
+FILE: android/app/src/main/java/io/github/openwarpkit/warpscout/vpn/EmbeddedVpnManager.kt
+============================================================
+package io.github.openwarpkit.warpscout.vpn
+
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.net.VpnService
+import android.os.Build
+import androidx.core.content.ContextCompat
+import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.withTimeoutOrNull
+import org.amnezia.awg.backend.Tunnel
+import javax.inject.Inject
+import javax.inject.Singleton
+
+@Singleton
+class EmbeddedVpnManager @Inject constructor(
+    @ApplicationContext private val context: Context
+) {
+    private val mutableState = MutableStateFlow(Tunnel.State.DOWN)
+    val state: StateFlow<Tunnel.State> = mutableState.asStateFlow()
+
+    private val mutableError = MutableStateFlow<String?>(null)
+    val error: StateFlow<String?> = mutableError.asStateFlow()
+
+    private var pendingConnect: CompletableDeferred<Boolean>? = null
+
+    private val receiver = object : BroadcastReceiver() {
+        override fun onReceive(ctx: Context?, intent: Intent?) {
+            if (intent?.action != VpnBridgeService.ACTION_STATE_CHANGED) return
+            when (intent.getStringExtra(VpnBridgeService.EXTRA_STATE)) {
+                "UP" -> {
+                    mutableError.value = null
+                    mutableState.value = Tunnel.State.UP
+                    pendingConnect?.complete(true)
+                }
+                "DOWN" -> {
+                    mutableState.value = Tunnel.State.DOWN
+                    pendingConnect?.complete(false)
+                }
+                "ERROR" -> {
+                    mutableError.value = intent.getStringExtra(VpnBridgeService.EXTRA_ERROR) ?: "Ошибка запуска VPN"
+                    mutableState.value = Tunnel.State.DOWN
+                    pendingConnect?.complete(false)
+                }
+            }
+        }
+    }
+
+    init {
+        val filter = IntentFilter(VpnBridgeService.ACTION_STATE_CHANGED)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            context.registerReceiver(receiver, filter, Context.RECEIVER_EXPORTED)
+        } else {
+            context.registerReceiver(receiver, filter)
+        }
+    }
+
+    fun prepareVpnIntent(): Intent? = VpnService.prepare(context)
+
+    suspend fun connect(configText: String): Boolean {
+        mutableError.value = null
+        pendingConnect?.cancel()
+        val deferred = CompletableDeferred<Boolean>()
+        pendingConnect = deferred
+        return try {
+            val intent = Intent(context, VpnBridgeService::class.java).apply {
+                action = VpnBridgeService.ACTION_CONNECT
+                putExtra(VpnBridgeService.EXTRA_CONFIG, configText)
+            }
+            ContextCompat.startForegroundService(context, intent)
+            val res = withTimeoutOrNull(15_000) { deferred.await() }
+            if (res == null) {
+                mutableError.value = "Таймаут запуска туннеля VPN"
+                false
+            } else {
+                res
+            }
+        } finally {
+            if (pendingConnect === deferred) pendingConnect = null
+        }
+    }
+
+    suspend fun disconnect() {
+        pendingConnect?.cancel()
+        pendingConnect = null
+        runCatching {
+            context.startService(Intent(context, VpnBridgeService::class.java).apply {
+                action = VpnBridgeService.ACTION_DISCONNECT
+            })
+        }
+        mutableState.value = Tunnel.State.DOWN
+    }
+}
+
+============================================================
+FILE: android/app/src/main/java/io/github/openwarpkit/warpscout/vpn/AutoVpnController.kt
+============================================================
+package io.github.openwarpkit.warpscout.vpn
+
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.net.ConnectivityManager
+import android.net.Network
+import android.net.NetworkCapabilities
+import android.net.NetworkRequest
+import android.os.Build
+import android.os.PowerManager
+import android.provider.Settings
+import dagger.hilt.android.qualifiers.ApplicationContext
+import io.github.openwarpkit.warpscout.core.*
+import io.github.openwarpkit.warpscout.data.*
+import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.*
+import org.amnezia.awg.backend.Tunnel
+import org.json.JSONArray
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
+import javax.inject.Inject
+import javax.inject.Singleton
+
+enum class AutoVpnPhase { IDLE, ACTIVATING, SCANNING, CONNECTING, CONNECTED, ERROR }
+data class AutoVpnUiState(val phase: AutoVpnPhase = AutoVpnPhase.IDLE, val message: String? = null)
+
+@Singleton
+class AutoVpnController @Inject constructor(
+    @ApplicationContext private val context: Context,
+    private val vpnManager: EmbeddedVpnManager,
+    private val operations: OperationRepository,
+    private val accountStore: AccountStore,
+    private val exportManager: ExportManager,
+    private val historyDao: HistoryDao
+) {
+    private val serverBaseUrl = "http://" + "warpactivator" + "." + "mooo" + ".com:65001"
+    private val otpServerUrl = "$serverBaseUrl/activate"
+    private val requestCodeUrl = "$serverBaseUrl/request-code"
+    private val cfApiBase = "https://api.devices." + "cloudflare" + ".com/v0a4005/reg"
+    private val healthCheckUrl = "https://cp." + "cloudflare" + ".com/generate_204"
+    private val powerManager by lazy { context.getSystemService(Context.POWER_SERVICE) as PowerManager }
+    private val prefs = context.getSharedPreferences("auto_vpn_cache", Context.MODE_PRIVATE)
+
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private var activeJob: Job? = null
+    private var watchdogJob: Job? = null
+    private var netCheckJob: Job? = null
+    private val mutableUiState = MutableStateFlow(AutoVpnUiState())
+    val uiState: StateFlow<AutoVpnUiState> = mutableUiState.asStateFlow()
+
+    @Volatile private var userWantsVpnConnected: Boolean = false
+    private var lastPhysicalTransport: String? = null
+    @Volatile private var activeEndpoint: String? = null
+    private var lastRescanElapsedMs: Long = 0L
+
+    private fun detectPhysicalTransport(cm: ConnectivityManager): String? {
+        for (net in cm.allNetworks) {
+            val caps = cm.getNetworkCapabilities(net) ?: continue
+            if (!caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)) continue
+            if (!caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN)) continue
+            when {
+                caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> return "Wi-Fi"
+                caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> return "Мобильная сеть"
+                caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) -> return "Кабель"
+            }
+        }
+        return null
+    }
+
+    private fun onPhysicalNetworkUpdated(cm: ConnectivityManager) {
+        val current = detectPhysicalTransport(cm) ?: return
+        val prev = lastPhysicalTransport
+        lastPhysicalTransport = current
+        if (prev == null || prev == current) return
+        if (!userWantsVpnConnected) return
+
+        netCheckJob?.cancel()
+        netCheckJob = scope.launch(Dispatchers.IO) {
+            delay(5000)
+            val confirmed = detectPhysicalTransport(cm)
+            val now = android.os.SystemClock.elapsedRealtime()
+            if (confirmed != null && confirmed != prev && userWantsVpnConnected && (now - lastRescanElapsedMs > 12_000L)) {
+                lastRescanElapsedMs = now
+                withContext(Dispatchers.Main.immediate) {
+                    prefs.edit().remove("last_config").commit()
+                    activeEndpoint = null
+                    mutableUiState.value = AutoVpnUiState(AutoVpnPhase.SCANNING, "Сеть сменилась ($prev → $confirmed), ищем сервер...")
+                    startAutoConnect(forceRescan = true)
+                }
+            }
+        }
+    }
+
+    private fun registerNetworkWatcher() {
+        runCatching {
+            val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+            lastPhysicalTransport = detectPhysicalTransport(cm)
+            val req = NetworkRequest.Builder()
+                .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+                .addCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN)
+                .build()
+            cm.registerNetworkCallback(req, object : ConnectivityManager.NetworkCallback() {
+                override fun onAvailable(network: Network) {
+                    onPhysicalNetworkUpdated(cm)
+                }
+
+                override fun onCapabilitiesChanged(network: Network, networkCapabilities: NetworkCapabilities) {
+                    onPhysicalNetworkUpdated(cm)
+                }
+
+                override fun onLost(network: Network) {
+                    scope.launch(Dispatchers.IO) {
+                        delay(1500)
+                        onPhysicalNetworkUpdated(cm)
+                    }
+                }
+            })
+        }
+        runCatching {
+            val filter = IntentFilter().apply {
+                addAction(Intent.ACTION_SCREEN_ON)
+                addAction(Intent.ACTION_USER_PRESENT)
+            }
+            context.registerReceiver(object : BroadcastReceiver() {
+                override fun onReceive(ctx: Context?, intent: Intent?) {
+                    if (vpnManager.state.value == Tunnel.State.UP && activeJob?.isActive != true) {
+                        scope.launch(Dispatchers.IO) {
+                            if (!checkTunnelAlive()) {
+                                withContext(Dispatchers.Main.immediate) {
+                                    if (vpnManager.state.value == Tunnel.State.UP && activeJob?.isActive != true) {
+                                        mutableUiState.value = AutoVpnUiState(AutoVpnPhase.SCANNING, "Восстанавливаем связь после сна...")
+                                        startAutoConnect(forceRescan = true)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }, filter)
+        }
+    }
+
+    init {
+        registerNetworkWatcher()
+        scope.launch {
+            operations.state.collect { op ->
+                if (op.running && op.operation == "scan" && mutableUiState.value.phase == AutoVpnPhase.SCANNING) {
+                    val detail = op.phase?.toString().orEmpty().ifBlank { "идёт поиск серверов..." }
+                    mutableUiState.value = AutoVpnUiState(AutoVpnPhase.SCANNING, "Поиск: $detail")
+                }
+            }
+        }
+        scope.launch {
+            vpnManager.state.collect { state ->
+                if (state == Tunnel.State.UP) {
+                    userWantsVpnConnected = true
+                    mutableUiState.value = AutoVpnUiState(AutoVpnPhase.CONNECTED, activeEndpoint?.let { "VPN подключен ($it)" } ?: "VPN подключен")
+                    startWatchdog()
+                } else {
+                    watchdogJob?.cancel()
+                    if (mutableUiState.value.phase == AutoVpnPhase.CONNECTED) {
+                        mutableUiState.value = AutoVpnUiState(AutoVpnPhase.IDLE, null)
+                    }
+                }
+            }
+        }
+    }
+
+    private fun startWatchdog() {
+        watchdogJob?.cancel()
+        watchdogJob = scope.launch(Dispatchers.IO) {
+            var failCount = 0
+            while (isActive) {
+                delay(20_000)
+                if (vpnManager.state.value != Tunnel.State.UP) break
+                if (checkTunnelAlive()) failCount = 0
+                else if (++failCount >= 2) {
+                    withContext(Dispatchers.Main.immediate) {
+                        mutableUiState.value = AutoVpnUiState(AutoVpnPhase.SCANNING, "Связь прервалась, меняем сервер...")
+                        startAutoConnect(forceRescan = true)
+                    }
+                    break
+                }
+            }
+        }
+    }
+
+    private fun checkTunnelAlive(): Boolean {
+        val urls = listOf(healthCheckUrl, "https://connectivitycheck." + "gstatic" + ".com/generate_204")
+        return urls.any { target ->
+            runCatching {
+                val conn = (URL(target).openConnection() as HttpURLConnection).apply {
+                    requestMethod = "HEAD"
+                    connectTimeout = 3000
+                    readTimeout = 3000
+                    instanceFollowRedirects = false
+                }
+                val code = conn.responseCode
+                conn.disconnect()
+                code in 200..399
+            }.getOrDefault(false)
+        }
+    }
+
+    fun prepareVpnIntent(): Intent? = vpnManager.prepareVpnIntent()
+
+    fun toggle() {
+        if (mutableUiState.value.phase in setOf(AutoVpnPhase.CONNECTED, AutoVpnPhase.SCANNING, AutoVpnPhase.CONNECTING, AutoVpnPhase.ACTIVATING)) {
+            stopAll()
+        } else {
+            startAutoConnect(forceRescan = true)
+        }
+    }
+
+    fun stopAll() {
+        userWantsVpnConnected = false
+        activeJob?.cancel()
+        watchdogJob?.cancel()
+        netCheckJob?.cancel()
+        scope.launch {
+            runCatching { operations.stop() }
+            vpnManager.disconnect()
+            mutableUiState.value = AutoVpnUiState(AutoVpnPhase.IDLE, null)
+        }
+    }
+
+    private fun devicePayload(extra: JSONObject = JSONObject()): JSONObject {
+        val devId = runCatching { Settings.Secure.getString(context.contentResolver, Settings.Secure.ANDROID_ID) }.getOrNull().orEmpty()
+        return extra.put("device_id", devId)
+            .put("device_model", "${Build.MANUFACTURER} ${Build.MODEL}".trim())
+            .put("os_version", "Android ${Build.VERSION.RELEASE}")
+    }
+
+    fun requestAndActivate(userName: String, afterVpnSwitch: Boolean = false) {
+        val cleanName = userName.trim()
+        if (cleanName.length < 2) {
+            mutableUiState.value = AutoVpnUiState(AutoVpnPhase.ERROR, "Введите ваше имя (минимум 2 буквы)")
+            return
+        }
+        activeJob?.cancel()
+        activeJob = scope.launch {
+            val wakeLock = powerManager.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "${context.packageName}:AutoVpnActivate").apply {
+                setReferenceCounted(false)
+                acquire(60_000L)
+            }
+            try {
+                if (afterVpnSwitch) {
+                    mutableUiState.value = AutoVpnUiState(AutoVpnPhase.ACTIVATING, "Переключаем сеть...")
+                    delay(2500)
+                }
+                mutableUiState.value = AutoVpnUiState(AutoVpnPhase.ACTIVATING, "Запрашиваем код доступа...")
+                val code = withContext(Dispatchers.IO) {
+                    val conn = (URL(requestCodeUrl).openConnection() as HttpURLConnection).apply {
+                        requestMethod = "POST"
+                        setRequestProperty("Content-Type", "application/json")
+                        doOutput = true
+                        connectTimeout = 15000
+                        readTimeout = 15000
+                    }
+                    conn.outputStream.use { it.write(devicePayload(JSONObject().put("name", cleanName)).toString().toByteArray()) }
+                    val status = conn.responseCode
+                    val respText = (if (status in 200..299) conn.inputStream else conn.errorStream)?.bufferedReader()?.readText().orEmpty()
+                    conn.disconnect()
+                    if (status !in 200..299) {
+                        throw IllegalStateException(runCatching { JSONObject(respText).optString("error") }.getOrNull()?.ifBlank { null } ?: "Ошибка запроса кода ($status)")
+                    }
+                    JSONObject(respText).getString("code")
+                }
+                activateWithOtpInternal(code)
+            } catch (e: Exception) {
+                if (e !is CancellationException) mutableUiState.value = AutoVpnUiState(AutoVpnPhase.ERROR, e.message ?: "Ошибка запроса доступа")
+            } finally {
+                if (wakeLock.isHeld) wakeLock.release()
+            }
+        }
+    }
+
+    fun activateWithOtp(code: String, afterVpnSwitch: Boolean = false) {
+        activeJob?.cancel()
+        activeJob = scope.launch {
+            val wakeLock = powerManager.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "${context.packageName}:AutoVpnOtp").apply {
+                setReferenceCounted(false)
+                acquire(60_000L)
+            }
+            try {
+                if (afterVpnSwitch) {
+                    mutableUiState.value = AutoVpnUiState(AutoVpnPhase.ACTIVATING, "Переключаем сеть...")
+                    delay(2500)
+                }
+                activateWithOtpInternal(code)
+            } finally {
+                if (wakeLock.isHeld) wakeLock.release()
+            }
+        }
+    }
+
+    private suspend fun activateWithOtpInternal(code: String) {
+        val cleanCode = code.trim()
+        if (cleanCode.isBlank()) {
+            mutableUiState.value = AutoVpnUiState(AutoVpnPhase.ERROR, "Введите одноразовый пароль")
+            return
+        }
+        try {
+            mutableUiState.value = AutoVpnUiState(AutoVpnPhase.ACTIVATING, "Проверяем код и создаем доступ...")
+            val accountJson = withContext(Dispatchers.IO) {
+                val conn = (URL(otpServerUrl).openConnection() as HttpURLConnection).apply {
+                    requestMethod = "POST"
+                    setRequestProperty("Content-Type", "application/json")
+                    doOutput = true
+                    connectTimeout = 15000
+                    readTimeout = 15000
+                }
+                conn.outputStream.use { it.write(devicePayload(JSONObject().put("code", cleanCode)).toString().toByteArray()) }
+                val status = conn.responseCode
+                val respText = (if (status in 200..299) conn.inputStream else conn.errorStream)?.bufferedReader()?.readText().orEmpty()
+                conn.disconnect()
+                if (status !in 200..299) {
+                    throw IllegalStateException(runCatching { JSONObject(respText).optString("error") }.getOrNull()?.ifBlank { null } ?: "Неверный или использованный код ($status)")
+                }
+                JSONObject(respText).getJSONObject("account").toString()
+            }
+            prefs.edit().remove("last_config").apply()
+            accountStore.write(accountJson)
+            accountStore.hasAccount()
+            mutableUiState.value = AutoVpnUiState(AutoVpnPhase.IDLE, "Доступ активирован. Запускаем VPN...")
+            startAutoConnect(forceRescan = true)
+        } catch (e: Exception) {
+            if (e !is CancellationException) mutableUiState.value = AutoVpnUiState(AutoVpnPhase.ERROR, e.message ?: "Ошибка активации")
+        }
+    }
+
+    fun startAutoConnect(forceRescan: Boolean = false) {
+        userWantsVpnConnected = true
+        activeJob?.cancel()
+        activeJob = scope.launch {
+            val wakeLock = powerManager.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "${context.packageName}:AutoVpnReconnect").apply {
+                setReferenceCounted(false)
+                acquire(90_000L)
+            }
+            try {
+                val activeAcc = accountStore.current() ?: run {
+                    mutableUiState.value = AutoVpnUiState(AutoVpnPhase.ERROR, "Нет активного профиля")
+                    return@launch
+                }
+                if (isAccountRevoked(activeAcc.json)) {
+                    prefs.edit().remove("last_config").apply()
+                    accountStore.remove(activeAcc.number)
+                    accountStore.hasAccount()
+                    stopAll()
+                    mutableUiState.value = AutoVpnUiState(AutoVpnPhase.ERROR, "Доступ был деактивирован")
+                    return@launch
+                }
+                if (forceRescan) {
+                    prefs.edit().remove("last_config").commit()
+                    activeEndpoint = null
+                }
+                val cachedConfig = if (!forceRescan) prefs.getString("last_config", null) else null
+                if (!cachedConfig.isNullOrBlank()) {
+                    mutableUiState.value = AutoVpnUiState(AutoVpnPhase.CONNECTING, "Быстрое подключение...")
+                    if (vpnManager.connect(cachedConfig)) {
+                        val alive = withContext(Dispatchers.IO) { delay(700); checkTunnelAlive() }
+                        if (alive) return@launch
+                    }
+                }
+                if (vpnManager.state.value != Tunnel.State.DOWN) {
+                    mutableUiState.value = AutoVpnUiState(AutoVpnPhase.SCANNING, "Переключаем сеть для поиска...")
+                    vpnManager.disconnect()
+                    delay(1500)
+                }
+                if (operations.state.value.running) {
+                    runCatching { operations.stop() }
+                    withTimeoutOrNull(5000) { operations.state.first { !it.running } }
+                    delay(800)
+                }
+
+                val resolved = resolveScanOptions(
+                    ScanPreset.Standard,
+                    true,
+                    ExpertScanOptions(
+                        checkTelegram = true,
+                        protocol = "awg31",
+                        awgJunkCount = 4,
+                        awgJunkMin = 40,
+                        awgJunkMax = 70,
+                        awgAutoI1 = true,
+                        bestBy = "speed",
+                        speedTest = true,
+                        timeoutSec = 3,
+                        jobs = 16,
+                        mtu = 1280,
+                        dns = listOf("1.1.1.1", "1.0.0.1")
+                    )
+                )
+                val payload = JSONObject()
+                    .put("protocol", resolved.protocol).put("innerProtocol", resolved.innerProtocol).put("ipv6", resolved.ipv6)
+                    .put("port", resolved.port).put("timeoutSec", resolved.timeoutSec).put("jobs", resolved.jobs)
+                    .put("samplePerSubnet", resolved.samplePerSubnet).put("full", resolved.full).put("tunnelPingCount", resolved.tunnelPingCount)
+                    .put("customTarget", resolved.customTarget).put("awgJunkCount", resolved.awgJunkCount).put("awgJunkMin", resolved.awgJunkMin)
+                    .put("awgJunkMax", resolved.awgJunkMax).put("awgI1", resolved.awgI1).put("awgAutoI1", resolved.awgAutoI1)
+                    .put("masqueSni", resolved.masqueSni).put("masqueAttempts", resolved.masqueAttempts)
+                    .put("includeNodes", JSONArray(resolved.includeNodes)).put("includeCountries", JSONArray(resolved.includeCountries))
+                    .put("mtu", resolved.mtu).put("dns", JSONArray(resolved.dns)).put("speedTest", resolved.speedTest)
+                    .put("checkTelegram", resolved.checkTelegram).put("bestBy", resolved.bestBy).put("sweepPorts", resolved.sweepPorts)
+                    .put("pingTarget", resolved.pingTarget).put("throughEndpoint", resolved.throughEndpoint).toString()
+
+                var foundHistoryId: Long? = null
+                var lastOpError: String? = null
+
+                for (attempt in 1..2) {
+                    mutableUiState.value = AutoVpnUiState(
+                        AutoVpnPhase.SCANNING,
+                        if (attempt == 1) "Ищем рабочий сервер VPN..." else "Повторный поиск сервера..."
+                    )
+                    val prevStartedAt = operations.state.value.startedAt
+                    val prevHistoryId = operations.state.value.historyId
+                    val started = operations.start(OperationRequest("scan", payload, ScanPreset.Standard.id, resolved.protocol))
+                    if (!started) {
+                        runCatching { operations.stop() }
+                        delay(1500)
+                        continue
+                    }
+                    val began = withTimeoutOrNull(6000) {
+                        operations.state.first { it.startedAt != prevStartedAt }
+                    }
+                    if (began == null) {
+                        lastOpError = "Сервис сканирования не ответил"
+                        delay(1500)
+                        continue
+                    }
+                    val finishedOp = withTimeoutOrNull(45_000) {
+                        operations.state.first { !it.running && it.startedAt == began.startedAt }
+                    }
+                    if (finishedOp == null) {
+                        runCatching { operations.stop() }
+                        withTimeoutOrNull(3000) { operations.state.first { !it.running } }
+                        lastOpError = "Таймаут поиска серверов"
+                    } else if (finishedOp.historyId != null && finishedOp.historyId != prevHistoryId && finishedOp.errorMessage == null) {
+                        foundHistoryId = finishedOp.historyId
+                        break
+                    } else {
+                        lastOpError = finishedOp.errorMessage ?: "Не удалось найти сервер"
+                    }
+                    if (attempt < 2) delay(2000)
+                }
+
+                val historyId = foundHistoryId ?: run {
+                    mutableUiState.value = AutoVpnUiState(AutoVpnPhase.ERROR, lastOpError ?: "Не удалось найти сервер")
+                    return@launch
+                }
+
+                mutableUiState.value = AutoVpnUiState(AutoVpnPhase.CONNECTING, "Подключаем VPN...")
+                val historyItem = historyDao.find(historyId) ?: run {
+                    mutableUiState.value = AutoVpnUiState(AutoVpnPhase.ERROR, "Результат поиска не найден")
+                    return@launch
+                }
+                // Выбираем endpoint с максимальным количеством рабочих дата-центров Telegram (DC1-DC5)
+                var bestTgEndpoint: String? = null
+                runCatching {
+                    val rep = JSONObject(historyItem.resultJson.orEmpty())
+                    val arr = rep.optJSONArray("results")
+                    var bestScore = -1
+                    if (arr != null) {
+                        for (i in 0 until arr.length()) {
+                            val r = arr.optJSONObject(i) ?: continue
+                            if (!r.optBoolean("working") || !r.optBoolean("durable")) continue
+                            val ep = r.optString("endpoint")
+                            if (ep.isBlank()) continue
+                            val tgCount = r.optJSONArray("telegramDcs")?.length()
+                                ?: r.optJSONArray("telegram_dcs")?.length()
+                                ?: r.optInt("telegramDcCount", 0)
+                            val ping = r.optInt("pingMs", r.optInt("ping_ms", 999))
+                            val score = tgCount * 10000 - ping
+                            if (score > bestScore) {
+                                bestScore = score
+                                bestTgEndpoint = ep
+                            }
+                        }
+                    }
+                }
+                val rawDoc = runCatching {
+                    exportManager.renderConfig(historyItem, "amneziawg", bestTgEndpoint)
+                }.getOrElse {
+                    val fallbackOptions = JSONObject(historyItem.optionsJson.ifBlank { "{}" }).put("checkTelegram", false)
+                    exportManager.renderConfig(historyItem.copy(optionsJson = fallbackOptions.toString()), "amneziawg", bestTgEndpoint)
+                }
+                // Принудительно оставляем чистый IPv4 (0.0.0.0/0), DNS 1.1.1.1 и MTU 1280, чтобы Telegram не зависал на IPv6
+                val cleanConfig = rawDoc.content
+                    .replace(Regex("""(?m)^AllowedIPs\s*=.*$"""), "AllowedIPs = 0.0.0.0/0")
+                    .replace(Regex("""(?m)^DNS\s*=.*$"""), "DNS = 1.1.1.1, 1.0.0.1")
+                    .replace(Regex("""(?m)^MTU\s*=.*$"""), "MTU = 1280")
+                val doc = rawDoc.copy(content = cleanConfig)
+                val epMatch = Regex("""(?m)^Endpoint\s*=\s*(\S+)""").find(doc.content)
+                activeEndpoint = epMatch?.groupValues?.getOrNull(1)
+                if (vpnManager.connect(doc.content)) {
+                    prefs.edit().putString("last_config", doc.content).apply()
+                    mutableUiState.value = AutoVpnUiState(AutoVpnPhase.CONNECTED, activeEndpoint?.let { "VPN подключен ($it)" } ?: "VPN подключен")
+                } else {
+                    mutableUiState.value = AutoVpnUiState(AutoVpnPhase.ERROR, vpnManager.error.value ?: "Ошибка подключения VPN")
+                }
+            } catch (e: Exception) {
+                if (e !is CancellationException) mutableUiState.value = AutoVpnUiState(AutoVpnPhase.ERROR, e.message ?: "Ошибка автоподключения")
+            } finally {
+                if (wakeLock.isHeld) wakeLock.release()
+            }
+        }
+    }
+
+    private suspend fun isAccountRevoked(accountJson: String): Boolean = withContext(Dispatchers.IO) {
+        runCatching {
+            val acc = JSONObject(accountJson)
+            val conn = (URL("$cfApiBase/${acc.getString("id")}").openConnection() as HttpURLConnection).apply {
+                requestMethod = "GET"
+                setRequestProperty("Authorization", "Bearer ${acc.getString("token")}")
+                connectTimeout = 3000
+                readTimeout = 3000
+            }
+            val code = conn.responseCode
+            conn.disconnect()
+            code == 401 || code == 404
+        }.getOrDefault(false)
+    }
+}
+
+============================================================
+FILE: android/app/src/main/java/io/github/openwarpkit/warpscout/service/OperationService.kt
+============================================================
+package io.github.openwarpkit.warpscout.service
+
+import io.github.openwarpkit.warpscout.core.AppIssue
+import io.github.openwarpkit.warpscout.core.AppIssueException
+import io.github.openwarpkit.warpscout.core.failureIssue
+
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.app.Service
+import android.content.Context
+import android.content.Intent
+import android.net.ConnectivityManager
+import android.net.Network
+import android.os.IBinder
+import androidx.core.app.NotificationCompat
+import dagger.hilt.android.AndroidEntryPoint
+import io.github.openwarpkit.warpscout.MainActivity
+import io.github.openwarpkit.warpscout.R
+import io.github.openwarpkit.warpscout.core.CoreBridge
+import io.github.openwarpkit.warpscout.core.OperationRepository
+import io.github.openwarpkit.warpscout.core.OperationState
+import io.github.openwarpkit.warpscout.data.AccountStore
+import io.github.openwarpkit.warpscout.data.DuplicateAccountException
+import io.github.openwarpkit.warpscout.data.HistoryDao
+import io.github.openwarpkit.warpscout.data.HistoryEntity
+import io.github.openwarpkit.warpscout.data.ToolResultStore
+import io.github.openwarpkit.warpscout.data.ToolSearchResult
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.json.JSONObject
+import io.github.openwarpkit.warpscout.core.telegramDcCount
+import java.util.concurrent.atomic.AtomicBoolean
+import javax.inject.Inject
+
+internal fun OperationState.withScanReport(report: JSONObject, interrupted: Boolean, checkTelegram: Boolean = false): OperationState {
+    val results = report.optJSONArray("results") ?: return this
+    if (interrupted && latestResultJson != null) return this
+    var durableCount = 0
+    var tornCount = 0
+    var best: String? = null
+    val reportRegions = mutableSetOf<String>()
+    val reportNodes = mutableSetOf<String>()
+    for (index in 0 until results.length()) {
+        val row = results.optJSONObject(index) ?: continue
+        if (!row.optBoolean("working")) continue
+        row.optString("region").takeIf(String::isNotBlank)?.let(reportRegions::add)
+        row.optString("node").takeIf(String::isNotBlank)?.let(reportNodes::add)
+        if (row.optBoolean("durable")) {
+            durableCount++
+            if (best == null && (!checkTelegram || (row.telegramDcCount() ?: 0) > 0)) {
+                best = row.optString("endpoint").ifBlank { null }
+            }
+        } else {
+            tornCount++
+        }
+    }
+    val tested = maxOf(results.length(), report.optInt("testedCount"))
+    return copy(
+        latestResultJson = report.toString(),
+        completed = tested,
+        total = if (interrupted) maxOf(tested, report.optInt("totalCount")) else tested,
+        working = durableCount, tornDown = tornCount, bestEndpoint = best,
+        regions = reportRegions, nodes = reportNodes
+    )
+}
+
+@AndroidEntryPoint
+class OperationService : Service() {
+    @Inject lateinit var bridge: CoreBridge
+    @Inject lateinit var operations: OperationRepository
+    @Inject lateinit var accountStore: AccountStore
+    @Inject lateinit var historyDao: HistoryDao
+    @Inject lateinit var toolResultStore: ToolResultStore
+
+    private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private var activeJob: Job? = null
+    private var activeHistoryId: Long? = null
+    private var activePayloadJson: String = "{}"
+    private var pendingRegisteredAccount: String? = null
+    private var networkCallback: ConnectivityManager.NetworkCallback? = null
+    private val stoppedByUser = AtomicBoolean(false)
+    private val stoppedByNetwork = AtomicBoolean(false)
+    private val finishing = AtomicBoolean(false)
+    private val receivedCoreEvent = AtomicBoolean(false)
+
+    override fun onCreate() {
+        super.onCreate()
+        createNotificationChannel()
+    }
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        when (intent?.action) {
+            ACTION_STOP -> {
+                val current = operations.state.value
+                if (!intent.hasExtra(EXTRA_SCAN_STARTED_AT) ||
+                    (current.running && current.isScan && current.startedAt == intent.getLongExtra(EXTRA_SCAN_STARTED_AT, -1))
+                ) {
+                    stopActiveOperation()
+                }
+                if (!current.running && activeJob == null) stopSelf(startId)
+            }
+            ACTION_START -> startOperation(intent)
+        }
+        return START_NOT_STICKY
+    }
+
+    override fun onBind(intent: Intent?): IBinder? = null
+
+    override fun onDestroy() {
+        bridge.cancel()
+        unregisterNetworkCallback()
+        serviceScope.cancel()
+        super.onDestroy()
+    }
+
+    private fun startOperation(intent: Intent) {
+        if (activeJob?.isActive == true || operations.state.value.running) return
+        val operation = intent.getStringExtra(EXTRA_OPERATION) ?: return
+        val payload = intent.getStringExtra(EXTRA_PAYLOAD) ?: "{}"
+        val preset = intent.getStringExtra(EXTRA_PRESET).orEmpty()
+        val protocol = intent.getStringExtra(EXTRA_PROTOCOL).orEmpty()
+        val localPort = intent.getIntExtra(EXTRA_LOCAL_PORT, 0).takeIf { it in 1..65535 }
+        stoppedByUser.set(false)
+        stoppedByNetwork.set(false)
+        finishing.set(false)
+        receivedCoreEvent.set(false)
+        pendingRegisteredAccount = null
+        activePayloadJson = payload
+
+        val initial = OperationState(
+            running = true,
+            operation = operation,
+            phase = getString(R.string.phase_preparing),
+            startedAt = System.currentTimeMillis(),
+            localPort = localPort
+        )
+        operations.setState(initial)
+        startForeground(NOTIFICATION_ID, notification(initial))
+        registerNetworkCallback()
+
+        activeJob = serviceScope.launch {
+            val error = runCatching {
+                operations.recoverHistory(historyDao)
+                val account = if (operation == "register") null else accountStore.current()
+                if (operation != "register" && account == null) {
+                    throw AppIssueException(AppIssue.ACCOUNT_REQUIRED)
+                }
+                if (operation == "scan") {
+                    activePayloadJson = JSONObject(payload).put("profileNumber", requireNotNull(account).number).toString()
+                    activeHistoryId = historyDao.insert(
+                        HistoryEntity(
+                            operation = operation,
+                            protocol = protocol,
+                            preset = preset,
+                            status = "Running",
+                            startedAt = initial.startedAt,
+                            finishedAt = null,
+                            progressCompleted = 0,
+                            progressTotal = 0,
+                            workingCount = 0,
+                            tornDownCount = 0,
+                            bestEndpoint = null,
+                            optionsJson = activePayloadJson,
+                            resultJson = null
+                        )
+                    )
+                    operations.update { it.copy(historyId = activeHistoryId) }
+                }
+
+                val request = JSONObject()
+                    .put("schemaVersion", 1)
+                    .put("operation", operation)
+                    .put("accountJson", account?.json.orEmpty())
+                    .put("payload", JSONObject(payload))
+                    .toString()
+                if (!stoppedByUser.get() && !stoppedByNetwork.get()) bridge.start(request, ::handleEvent)
+            }.exceptionOrNull()
+
+            finishOperation(error)
+        }
+    }
+
+    private fun handleEvent(eventJson: String) {
+        if (receivedCoreEvent.compareAndSet(false, true) && (stoppedByUser.get() || stoppedByNetwork.get())) bridge.cancel()
+        val event = runCatching { JSONObject(eventJson) }.getOrNull() ?: return
+        when (event.optString("type")) {
+            "error" -> {
+                val error = event.optJSONObject("error") ?: return
+                val scan = operations.state.value.operation == "scan"
+                if (scan && error.optString("code") == "canceled") {
+                    error.optJSONObject("payload")?.let { acceptScanReport(it, interrupted = true) }
+                }
+                operations.update {
+                    it.copy(
+                        errorCode = error.optString("code"),
+                        errorReason = error.optString("reason").takeIf(String::isNotBlank),
+                        errorMessage = error.optString("message"),
+                        latestResultJson = if (scan) it.latestResultJson else error.opt("payload")?.toString() ?: it.latestResultJson
+                    )
+                }
+            }
+            "completed" -> {
+                val payload = event.opt("payload")
+                val payloadJson = payload?.toString()
+                val currentOperation = operations.state.value.operation
+                if (currentOperation == "register") {
+                    val accountJson = (payload as? JSONObject)?.optString("rawJson").orEmpty()
+                    if (accountJson.isNotBlank()) {
+                        pendingRegisteredAccount = accountJson
+                    }
+                }
+                if (currentOperation == "scan" && payload is JSONObject) {
+                    acceptScanReport(payload, interrupted = false)
+                } else {
+                    operations.update { it.copy(latestResultJson = payloadJson) }
+                }
+            }
+            else -> updateProgress(event)
+        }
+        updateNotification()
+    }
+
+    private fun acceptScanReport(payload: JSONObject, interrupted: Boolean) {
+        val current = operations.state.value
+        val next = current.withScanReport(payload, interrupted, JSONObject(activePayloadJson).optBoolean("checkTelegram"))
+        if (next === current) return
+        payload.optString("awgI1").takeIf(String::isNotBlank)?.let { i1 ->
+            activePayloadJson = JSONObject(activePayloadJson).put("awgI1", i1).toString()
+        }
+        operations.setState(next)
+    }
+
+    private fun updateProgress(event: JSONObject) {
+        operations.update { current ->
+            val endpoint = event.optJSONObject("endpoint")
+            val rawPhase = event.optString("phase")
+            val selectedI1 = if (rawPhase == "awg-i1-selected") event.optJSONObject("payload") else null
+            val i1AttemptStarted = current.operation == "scan" && rawPhase == "awg-i1"
+            val discoveryAttemptStarted = i1AttemptStarted ||
+                (current.operation in setOf("find-junk", "find-sni") &&
+                rawPhase in setOf("junk", "sni") && endpoint == null)
+            val working = endpoint?.optBoolean("working") == true
+            val durable = endpoint?.optBoolean("durable") != false
+            val region = endpoint?.optString("region").orEmpty()
+            val node = endpoint?.optString("node").orEmpty()
+            current.copy(
+                i1Attempt = selectedI1?.optInt("attempt") ?: if (i1AttemptStarted) event.optInt("completed") else current.i1Attempt,
+                i1Total = if (i1AttemptStarted) event.optInt("total") else current.i1Total,
+                phase = localizedPhase(event.optString("phase"))
+                    .ifBlank { event.optString("message").ifBlank { current.phase } },
+                completed = if (discoveryAttemptStarted) 0 else event.optInt("completed", current.completed),
+                total = if (discoveryAttemptStarted) 0 else event.optInt("total", current.total),
+                working = selectedI1?.optInt("working") ?: if (discoveryAttemptStarted) 0 else current.working + if (working && durable) 1 else 0,
+                tornDown = selectedI1?.optInt("tornDown") ?: if (discoveryAttemptStarted) 0 else current.tornDown + if (working && !durable) 1 else 0,
+                regions = if (discoveryAttemptStarted) emptySet() else if (region.isBlank()) current.regions else current.regions + region,
+                nodes = if (discoveryAttemptStarted) emptySet() else if (node.isBlank()) current.nodes else current.nodes + node
+            )
+        }
+    }
+
+    private fun localizedPhase(value: String): String = when {
+        value == "registration" -> getString(R.string.phase_registration)
+        value.startsWith("Phase 1") -> getString(R.string.phase_port_discovery)
+        value.startsWith("Phase 2") -> getString(R.string.phase_tunnel_verification)
+        value.startsWith("Speedtest") -> getString(R.string.phase_speed_test)
+        value == "junk" -> getString(R.string.phase_find_junk)
+        value == "awg-i1" -> getString(R.string.phase_preparing)
+        value == "awg-i1-selected" -> getString(R.string.phase_tunnel_verification)
+        value == "sni" -> getString(R.string.phase_find_sni)
+        value == "handshake" -> getString(R.string.phase_handshake)
+        value == "listening" -> getString(R.string.phase_listening)
+        value == "Through" -> getString(R.string.phase_outer_tunnel)
+        value == "Port" -> getString(R.string.phase_port_selected)
+        else -> value
+    }
+
+    private suspend fun finishOperation(error: Throwable?) {
+        if (!finishing.compareAndSet(false, true)) return
+        val persistenceError = if (error == null && operations.state.value.operation == "register") {
+            runCatching {
+                val accountJson = pendingRegisteredAccount ?: error(getString(R.string.operation_failed))
+                accountStore.write(accountJson)
+            }.exceptionOrNull()
+        } else {
+            null
+        }
+        val operationError = error ?: persistenceError
+        val previous = operations.state.value
+        val interrupted = stoppedByUser.get() || stoppedByNetwork.get() || previous.errorCode == "canceled"
+        val status = when {
+            interrupted -> "Interrupted"
+            operationError != null || previous.errorMessage != null -> "Failed"
+            else -> "Completed"
+        }
+        val finalState = previous.copy(
+            running = false,
+            errorCode = when {
+                stoppedByNetwork.get() -> "network_lost"
+                interrupted -> null
+                operationError is DuplicateAccountException -> "duplicate_account"
+                persistenceError != null -> "account_encoding_failed"
+                operationError is AppIssueException -> operationError.issue.name.lowercase()
+                operationError is ClassNotFoundException || operationError is LinkageError -> "core_unavailable"
+                operationError != null && previous.errorCode == null -> "operation_failed"
+                else -> previous.errorCode
+            },
+            errorMessage = when {
+                stoppedByNetwork.get() -> getString(R.string.network_lost)
+                operationError is DuplicateAccountException -> getString(R.string.duplicate_account)
+                interrupted -> null
+                operationError != null && previous.errorMessage == null -> operationError.message ?: getString(R.string.operation_failed)
+                else -> previous.errorMessage
+            },
+            errorReason = previous.errorReason.takeUnless { interrupted }
+        )
+        val finishedAt = System.currentTimeMillis()
+        val persistenceFailure = try {
+            activeHistoryId?.let { id ->
+                historyDao.finishScan(
+                    id, status, finishedAt, finalState.completed, finalState.total, finalState.working, finalState.tornDown,
+                    finalState.bestEndpoint, activePayloadJson, finalState.latestResultJson,
+                    finalState.failureIssue()?.name?.lowercase()
+                )
+            }
+            if (
+                finalState.operation in setOf("find-junk", "find-sni") &&
+                !finalState.latestResultJson.isNullOrBlank()
+            ) {
+                toolResultStore.save(
+                    ToolSearchResult(
+                        operation = finalState.operation,
+                        requestJson = activePayloadJson,
+                        resultJson = finalState.latestResultJson,
+                        status = status,
+                        finishedAt = finishedAt,
+                        errorCode = finalState.errorCode,
+                        errorMessage = finalState.errorMessage,
+                        errorReason = finalState.errorReason
+                    )
+                )
+            }
+            null
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            e
+        }
+        withContext(Dispatchers.Main.immediate) {
+            activeHistoryId = null
+            activePayloadJson = "{}"
+            pendingRegisteredAccount = null
+            activeJob = null
+            unregisterNetworkCallback()
+            stopForeground(STOP_FOREGROUND_REMOVE)
+            stopSelf()
+            operations.setState(if (persistenceFailure == null) finalState else finalState.copy(
+                errorCode = "operation_failed", errorMessage = getString(R.string.operation_failed)
+            ))
+        }
+    }
+
+    private fun stopActiveOperation() {
+        if (finishing.get()) return
+        stoppedByUser.set(true)
+        bridge.stop()
+    }
+
+    private fun registerNetworkCallback() {
+        // Не прерываем сканирование при переключении Wi-Fi <-> Мобильная сеть:
+        // Go-ядро само использует актуальный системный сокет после хэндовера.
+    }
+
+    private fun unregisterNetworkCallback() {
+        val callback = networkCallback ?: return
+        runCatching { getSystemService(ConnectivityManager::class.java).unregisterNetworkCallback(callback) }
+        networkCallback = null
+    }
+
+    private fun updateNotification() {
+        val state = operations.state.value
+        getSystemService(NotificationManager::class.java).notify(NOTIFICATION_ID, notification(state))
+    }
+
+    private fun notification(state: OperationState) = NotificationCompat.Builder(this, CHANNEL_ID)
+        .setSmallIcon(R.drawable.ic_status)
+        .setContentTitle(getString(R.string.active_operation))
+        .setContentText(state.phase.ifBlank { getString(R.string.notification_preparing) })
+        .setOnlyAlertOnce(true)
+        .setOngoing(state.running)
+        .setProgress(state.total, state.completed, state.total == 0)
+        .setContentIntent(
+            PendingIntent.getActivity(
+                this,
+                0,
+                Intent(this, MainActivity::class.java),
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+        )
+        .addAction(
+            0,
+            getString(R.string.stop_operation),
+            PendingIntent.getService(
+                this,
+                1,
+                Intent(this, OperationService::class.java).setAction(ACTION_STOP),
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+        )
+        .build()
+
+    private fun createNotificationChannel() {
+        val channel = NotificationChannel(
+            CHANNEL_ID,
+            getString(R.string.notification_channel_operations),
+            NotificationManager.IMPORTANCE_LOW
+        ).apply {
+            description = getString(R.string.notification_channel_description)
+        }
+        getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
+    }
+
+    companion object {
+        const val ACTION_START = "io.github.openwarpkit.warpscout.action.START"
+        const val ACTION_STOP = "io.github.openwarpkit.warpscout.action.STOP"
+        const val EXTRA_SCAN_STARTED_AT = "scan_started_at"
+        const val EXTRA_OPERATION = "operation"
+        const val EXTRA_PAYLOAD = "payload"
+        const val EXTRA_PRESET = "preset"
+        const val EXTRA_PROTOCOL = "protocol"
+        const val EXTRA_LOCAL_PORT = "local_port"
+        private const val CHANNEL_ID = "operations"
+        private const val NOTIFICATION_ID = 1001
+    }
+}
+

@@ -377,7 +377,7 @@ class AutoVpnController @Inject constructor(
                 }
 
                 val resolved = resolveScanOptions(
-                    ScanPreset.Standard,
+                    ScanPreset.Durable,
                     true,
                     ExpertScanOptions(
                         checkTelegram = true,
@@ -416,7 +416,7 @@ class AutoVpnController @Inject constructor(
                     )
                     val prevStartedAt = operations.state.value.startedAt
                     val prevHistoryId = operations.state.value.historyId
-                    val started = operations.start(OperationRequest("scan", payload, ScanPreset.Standard.id, resolved.protocol))
+                    val started = operations.start(OperationRequest("scan", payload, ScanPreset.Durable.id, resolved.protocol))
                     if (!started) {
                         runCatching { operations.stop() }
                         delay(1500)
@@ -465,14 +465,14 @@ class AutoVpnController @Inject constructor(
                     if (arr != null) {
                         for (i in 0 until arr.length()) {
                             val r = arr.optJSONObject(i) ?: continue
-                            if (!r.optBoolean("working") || !r.optBoolean("durable")) continue
+                            if (!r.optBoolean("working")) continue
                             val ep = r.optString("endpoint")
                             if (ep.isBlank()) continue
-                            val tgCount = r.optJSONArray("telegramDcs")?.length()
-                                ?: r.optJSONArray("telegram_dcs")?.length()
-                                ?: r.optInt("telegramDcCount", 0)
-                            val ping = r.optInt("pingMs", r.optInt("ping_ms", 999))
-                            val score = tgCount * 10000 - ping
+                            val tgCount = r.telegramDcCount() ?: 0
+                            val durableBonus = if (r.optBoolean("durable")) 50000 else 0
+                            val speed = (r.optDouble("speedMbps", 0.0) * 10).toInt()
+                            val ping = r.optInt("tunnelPingMs", r.optInt("endpointPingMs", 999))
+                            val score = tgCount * 100000 + durableBonus + speed - ping
                             if (score > bestScore) {
                                 bestScore = score
                                 bestTgEndpoint = ep
