@@ -208,7 +208,7 @@ class AutoVpnController @Inject constructor(
         if (mutableUiState.value.phase in setOf(AutoVpnPhase.CONNECTED, AutoVpnPhase.SCANNING, AutoVpnPhase.CONNECTING, AutoVpnPhase.ACTIVATING)) {
             stopAll()
         } else {
-            startAutoConnect(forceRescan = false)
+            startAutoConnect(forceRescan = true)
         }
     }
 
@@ -403,20 +403,28 @@ class AutoVpnController @Inject constructor(
                         AutoVpnPhase.SCANNING,
                         if (attempt == 1) "Ищем рабочий сервер VPN..." else "Повторный поиск сервера..."
                     )
+                    val prevStartedAt = operations.state.value.startedAt
                     val prevHistoryId = operations.state.value.historyId
                     val started = operations.start(OperationRequest("scan", payload, ScanPreset.Standard.id, resolved.protocol))
                     if (!started) {
-                        delay(1000)
+                        runCatching { operations.stop() }
+                        delay(1500)
                         continue
                     }
-                    withTimeoutOrNull(4000) {
-                        operations.state.first { it.running || it.historyId != prevHistoryId || it.errorMessage != null }
+                    val began = withTimeoutOrNull(6000) {
+                        operations.state.first { it.startedAt != prevStartedAt }
+                    }
+                    if (began == null) {
+                        lastOpError = "Сервис сканирования не ответил"
+                        delay(1500)
+                        continue
                     }
                     val finishedOp = withTimeoutOrNull(45_000) {
-                        operations.state.first { !it.running }
+                        operations.state.first { !it.running && it.startedAt == began.startedAt }
                     }
                     if (finishedOp == null) {
                         runCatching { operations.stop() }
+                        withTimeoutOrNull(3000) { operations.state.first { !it.running } }
                         lastOpError = "Таймаут поиска серверов"
                     } else if (finishedOp.historyId != null && finishedOp.historyId != prevHistoryId && finishedOp.errorMessage == null) {
                         foundHistoryId = finishedOp.historyId

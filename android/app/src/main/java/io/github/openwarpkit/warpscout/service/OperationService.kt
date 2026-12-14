@@ -372,22 +372,8 @@ class OperationService : Service() {
     }
 
     private fun registerNetworkCallback() {
-        val connectivity = getSystemService(ConnectivityManager::class.java)
-        val callback = object : ConnectivityManager.NetworkCallback() {
-            override fun onLost(network: Network) {
-                if (connectivity.activeNetwork == null && operations.state.value.running && !finishing.get()) {
-                    serviceScope.launch {
-                        kotlinx.coroutines.delay(2500)
-                        if (connectivity.activeNetwork == null && operations.state.value.running && !finishing.get()) {
-                            stoppedByNetwork.set(true)
-                            bridge.cancel()
-                        }
-                    }
-                }
-            }
-        }
-        networkCallback = callback
-        connectivity.registerDefaultNetworkCallback(callback)
+        // Не прерываем сканирование при переключении Wi-Fi <-> Мобильная сеть:
+        // Go-ядро само использует актуальный системный сокет после хэндовера.
     }
 
     private fun unregisterNetworkCallback() {
