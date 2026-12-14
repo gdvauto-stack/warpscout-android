@@ -412,25 +412,26 @@ class AutoVpnController @Inject constructor(
                         dns = listOf("1.1.1.1", "1.0.0.1")
                     )
                 )
-                val payload = JSONObject()
-                    .put("protocol", resolved.protocol).put("innerProtocol", resolved.innerProtocol).put("ipv6", resolved.ipv6)
-                    .put("port", resolved.port).put("timeoutSec", resolved.timeoutSec).put("jobs", resolved.jobs)
-                    .put("samplePerSubnet", resolved.samplePerSubnet).put("full", resolved.full).put("tunnelPingCount", resolved.tunnelPingCount)
-                    .put("customTarget", resolved.customTarget).put("awgJunkCount", resolved.awgJunkCount).put("awgJunkMin", resolved.awgJunkMin)
-                    .put("awgJunkMax", resolved.awgJunkMax).put("awgI1", resolved.awgI1).put("awgAutoI1", resolved.awgAutoI1)
-                    .put("masqueSni", resolved.masqueSni).put("masqueAttempts", resolved.masqueAttempts)
-                    .put("includeNodes", JSONArray(resolved.includeNodes)).put("includeCountries", JSONArray(resolved.includeCountries))
-                    .put("mtu", resolved.mtu).put("dns", JSONArray(resolved.dns)).put("speedTest", resolved.speedTest)
-                    .put("checkTelegram", resolved.checkTelegram).put("bestBy", resolved.bestBy).put("sweepPorts", resolved.sweepPorts)
-                    .put("pingTarget", resolved.pingTarget).put("throughEndpoint", resolved.throughEndpoint).toString()
-
                 var foundHistoryId: Long? = null
                 var lastOpError: String? = null
 
                 for (attempt in 1..2) {
+                    val activeResolved = if (attempt == 1) resolvedStrict else resolvedFallback
+                    val payload = JSONObject()
+                        .put("protocol", activeResolved.protocol).put("innerProtocol", activeResolved.innerProtocol).put("ipv6", activeResolved.ipv6)
+                        .put("port", activeResolved.port).put("timeoutSec", activeResolved.timeoutSec).put("jobs", activeResolved.jobs)
+                        .put("samplePerSubnet", activeResolved.samplePerSubnet).put("full", activeResolved.full).put("tunnelPingCount", activeResolved.tunnelPingCount)
+                        .put("customTarget", activeResolved.customTarget).put("awgJunkCount", activeResolved.awgJunkCount).put("awgJunkMin", activeResolved.awgJunkMin)
+                        .put("awgJunkMax", activeResolved.awgJunkMax).put("awgI1", activeResolved.awgI1).put("awgAutoI1", activeResolved.awgAutoI1)
+                        .put("masqueSni", activeResolved.masqueSni).put("masqueAttempts", activeResolved.masqueAttempts)
+                        .put("includeNodes", JSONArray(activeResolved.includeNodes)).put("includeCountries", JSONArray(activeResolved.includeCountries))
+                        .put("mtu", activeResolved.mtu).put("dns", JSONArray(activeResolved.dns)).put("speedTest", activeResolved.speedTest)
+                        .put("checkTelegram", activeResolved.checkTelegram).put("bestBy", activeResolved.bestBy).put("sweepPorts", activeResolved.sweepPorts)
+                        .put("pingTarget", activeResolved.pingTarget).put("throughEndpoint", activeResolved.throughEndpoint).toString()
+
                     mutableUiState.value = AutoVpnUiState(
                         AutoVpnPhase.SCANNING,
-                        if (attempt == 1) "Ищем рабочий сервер VPN..." else "Повторный поиск сервера..."
+                        if (attempt == 1) "Ищем сервер с Telegram..." else "Резервный поиск сервера..."
                     )
                     val prevStartedAt = operations.state.value.startedAt
                     val prevHistoryId = operations.state.value.historyId
