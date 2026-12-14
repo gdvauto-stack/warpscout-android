@@ -452,13 +452,42 @@ class AutoVpnController @Inject constructor(
                     mutableUiState.value = AutoVpnUiState(AutoVpnPhase.ERROR, "Результат поиска не найден")
                     return@launch
                 }
-                val doc = runCatching {
-                    exportManager.renderConfig(historyItem, "amneziawg", null)
-                }.getOrElse {
-                    // Если ни один сервер не прошёл строгий тест всех DC Telegram, подключаемся к лучшему рабочему с MTU 1280
-                    val fallbackOptions = JSONObject(historyItem.optionsJson.ifBlank { "{}" }).put("checkTelegram", false)
-                    exportManager.renderConfig(historyItem.copy(optionsJson = fallbackOptions.toString()), "amneziawg", null)
+                // Выбираем endpoint с максимальным количеством рабочих дата-центров Telegram (DC1-DC5)
+                var bestTgEndpoint: String? = null
+                runCatching {
+                    val rep = JSONObject(historyItem.resultJson.orEmpty())
+                    val arr = rep.optJSONArray("results")
+                    var bestScore = -1
+                    if (arr != null) {
+                        for (i in 0 until arr.length()) {
+                            val r = arr.optJSONObject(i) ?: continue
+                            if (!r.optBoolean("working") || !r.optBoolean("durable")) continue
+                            val ep = r.optString("endpoint")
+                            if (ep.isBlank()) continue
+                            val tgCount = r.optJSONArray("telegramDcs")?.length()
+                                ?: r.optJSONArray("telegram_dcs")?.length()
+                                ?: r.optInt("telegramDcCount", 0)
+                            val ping = r.optInt("pingMs", r.optInt("ping_ms", 999))
+                            val score = tgCount * 10000 - ping
+                            if (score > bestScore) {
+                                bestScore = score
+                                bestTgEndpoint = ep
+                            }
+                        }
+                    }
                 }
+                val rawDoc = runCatching {
+                    exportManager.renderConfig(historyItem, "amneziawg", bestTgEndpoint)
+                }.getOrElse {
+                    val fallbackOptions = JSONObject(historyItem.optionsJson.ifBlank { "{}" }).put("checkTelegram", false)
+                    exportManager.renderConfig(historyItem.copy(optionsJson = fallbackOptions.toString()), "amneziawg", bestTgEndpoint)
+                }
+                // Принудительно оставляем чистый IPv4 (0.0.0.0/0), DNS 1.1.1.1 и MTU 1280, чтобы Telegram не зависал на IPv6
+                val cleanConfig = rawDoc.content
+                    .replace(Regex("(?m)^AllowedIPs\s*=.*$"), "AllowedIPs = 0.0.0.0/0")
+                    .replace(Regex("(?m)^DNS\s*=.*$"), "DNS = 1.1.1.1, 1.0.0.1")
+                    .replace(Regex("(?m)^MTU\s*=.*$"), "MTU = 1280")
+                val doc = rawDoc.copy(content = cleanConfig)
                 val epMatch = Regex("""(?m)^Endpoint\s*=\s*(\S+)""").find(doc.content)
                 activeEndpoint = epMatch?.groupValues?.getOrNull(1)
                 if (vpnManager.connect(doc.content)) {
