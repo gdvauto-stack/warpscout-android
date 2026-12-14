@@ -376,8 +376,13 @@ class OperationService : Service() {
         val callback = object : ConnectivityManager.NetworkCallback() {
             override fun onLost(network: Network) {
                 if (connectivity.activeNetwork == null && operations.state.value.running && !finishing.get()) {
-                    stoppedByNetwork.set(true)
-                    bridge.cancel()
+                    serviceScope.launch {
+                        kotlinx.coroutines.delay(2500)
+                        if (connectivity.activeNetwork == null && operations.state.value.running && !finishing.get()) {
+                            stoppedByNetwork.set(true)
+                            bridge.cancel()
+                        }
+                    }
                 }
             }
         }

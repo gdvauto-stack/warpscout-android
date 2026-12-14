@@ -78,7 +78,7 @@ class AutoVpnController @Inject constructor(
 
         netCheckJob?.cancel()
         netCheckJob = scope.launch(Dispatchers.IO) {
-            delay(3500)
+            delay(5000)
             val confirmed = detectPhysicalTransport(cm)
             val now = android.os.SystemClock.elapsedRealtime()
             if (confirmed != null && confirmed != prev && userWantsVpnConnected && (now - lastRescanElapsedMs > 12_000L)) {
@@ -365,7 +365,8 @@ class AutoVpnController @Inject constructor(
                 }
                 if (operations.state.value.running) {
                     runCatching { operations.stop() }
-                    withTimeoutOrNull(3000) { operations.state.first { !it.running } }
+                    withTimeoutOrNull(5000) { operations.state.first { !it.running } }
+                    delay(800)
                 }
 
                 val resolved = resolveScanOptions(
