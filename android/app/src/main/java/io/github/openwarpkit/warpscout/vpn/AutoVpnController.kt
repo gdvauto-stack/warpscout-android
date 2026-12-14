@@ -48,6 +48,9 @@ class AutoVpnController @Inject constructor(
     private var activeJob: Job? = null
     private var watchdogJob: Job? = null
     private var netCheckJob: Job? = null
+    private val mutableUiState = MutableStateFlow(AutoVpnUiState())
+    val uiState: StateFlow<AutoVpnUiState> = mutableUiState.asStateFlow()
+
     private var lastPhysicalTransport: String? = null
     private var lastRescanElapsedMs: Long = 0L
 
