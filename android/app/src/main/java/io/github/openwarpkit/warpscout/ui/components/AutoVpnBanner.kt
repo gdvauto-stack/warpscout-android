@@ -74,7 +74,7 @@ fun SimpleVpnHomeScreen(controller: AutoVpnController, onOpenExpertMode: () -> U
             var secretTaps by remember { mutableIntStateOf(0) }
             var lastTapTime by remember { mutableLongStateOf(0L) }
             Text(
-                text = "VPN",
+                text = "OneTap",
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.clickable(
