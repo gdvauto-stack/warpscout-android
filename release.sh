@@ -16,7 +16,7 @@ git add -A
 git commit -m "Release ${CLEAN_VER}" || true
 git pull --rebase origin android
 git push origin android
-git tag -f -a "$TAG" -m "Release ${CLEAN_VER}"
+git tag -f -a "$TAG" -m "Release ${VER}"
 git push -f origin "$TAG"
 
 env ANDROID_KEYSTORE_PATH="$(pwd)/keystore/release.keystore" \
