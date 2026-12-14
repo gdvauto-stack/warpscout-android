@@ -366,9 +366,9 @@ class AutoVpnController @Inject constructor(
                     }
                 }
                 if (vpnManager.state.value != Tunnel.State.DOWN) {
-                    mutableUiState.value = AutoVpnUiState(AutoVpnPhase.SCANNING, "Переключаем сеть для поиска...")
+                    mutableUiState.value = AutoVpnUiState(AutoVpnPhase.SCANNING, "Выключаем старый VPN...")
                     vpnManager.disconnect()
-                    delay(1500)
+                    delay(2500)
                 }
                 if (operations.state.value.running) {
                     runCatching { operations.stop() }
@@ -376,8 +376,8 @@ class AutoVpnController @Inject constructor(
                     delay(800)
                 }
 
-                val resolved = resolveScanOptions(
-                    ScanPreset.Durable,
+                val resolvedStrict = resolveScanOptions(
+                    ScanPreset.Standard,
                     true,
                     ExpertScanOptions(
                         checkTelegram = true,
@@ -388,8 +388,26 @@ class AutoVpnController @Inject constructor(
                         awgAutoI1 = true,
                         bestBy = "speed",
                         speedTest = true,
-                        timeoutSec = 3,
-                        jobs = 16,
+                        timeoutSec = 2,
+                        jobs = 24,
+                        mtu = 1280,
+                        dns = listOf("1.1.1.1", "1.0.0.1")
+                    )
+                )
+                val resolvedFallback = resolveScanOptions(
+                    ScanPreset.Standard,
+                    true,
+                    ExpertScanOptions(
+                        checkTelegram = false,
+                        protocol = "awg31",
+                        awgJunkCount = 4,
+                        awgJunkMin = 40,
+                        awgJunkMax = 70,
+                        awgAutoI1 = true,
+                        bestBy = "ping",
+                        speedTest = false,
+                        timeoutSec = 2,
+                        jobs = 24,
                         mtu = 1280,
                         dns = listOf("1.1.1.1", "1.0.0.1")
                     )
@@ -416,7 +434,7 @@ class AutoVpnController @Inject constructor(
                     )
                     val prevStartedAt = operations.state.value.startedAt
                     val prevHistoryId = operations.state.value.historyId
-                    val started = operations.start(OperationRequest("scan", payload, ScanPreset.Durable.id, resolved.protocol))
+                    val started = operations.start(OperationRequest("scan", payload, ScanPreset.Standard.id, activeResolved.protocol))
                     if (!started) {
                         runCatching { operations.stop() }
                         delay(1500)
@@ -430,7 +448,7 @@ class AutoVpnController @Inject constructor(
                         delay(1500)
                         continue
                     }
-                    val finishedOp = withTimeoutOrNull(45_000) {
+                    val finishedOp = withTimeoutOrNull(60_000) {
                         operations.state.first { !it.running && it.startedAt == began.startedAt }
                     }
                     if (finishedOp == null) {
@@ -468,9 +486,14 @@ class AutoVpnController @Inject constructor(
                             if (!r.optBoolean("working")) continue
                             val ep = r.optString("endpoint")
                             if (ep.isBlank()) continue
-                            val tgCount = r.optJSONArray("telegramDcs")?.length()
-                                ?: r.optJSONArray("telegram_dcs")?.length()
-                                ?: r.optInt("telegramDcCount", 0)
+                            val repliesArr = r.optJSONArray("telegramDcReplies")
+                            val tgCount = if (r.has("telegramDcCount")) {
+                                r.optInt("telegramDcCount", 0)
+                            } else if (repliesArr != null) {
+                                (0 until repliesArr.length()).count { repliesArr.optBoolean(it) }
+                            } else if (r.optBoolean("telegram")) {
+                                5
+                            } else 0
                             val durableBonus = if (r.optBoolean("durable")) 50000 else 0
                             val speed = (r.optDouble("speedMbps", 0.0) * 10).toInt()
                             val ping = r.optInt("tunnelPingMs", r.optInt("endpointPingMs", 999))
