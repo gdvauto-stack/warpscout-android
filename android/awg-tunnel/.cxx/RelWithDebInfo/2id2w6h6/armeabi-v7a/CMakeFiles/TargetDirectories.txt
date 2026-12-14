@@ -1,6 +1,0 @@
-/workspaces/warpscout-android/android/awg-tunnel/.cxx/RelWithDebInfo/2id2w6h6/armeabi-v7a/CMakeFiles/libwg-quick.so.dir
-/workspaces/warpscout-android/android/awg-tunnel/.cxx/RelWithDebInfo/2id2w6h6/armeabi-v7a/CMakeFiles/libwg.so.dir
-/workspaces/warpscout-android/android/awg-tunnel/.cxx/RelWithDebInfo/2id2w6h6/armeabi-v7a/CMakeFiles/libwg-go.so.dir
-/workspaces/warpscout-android/android/awg-tunnel/.cxx/RelWithDebInfo/2id2w6h6/armeabi-v7a/CMakeFiles/elf-cleaner.dir
-/workspaces/warpscout-android/android/awg-tunnel/.cxx/RelWithDebInfo/2id2w6h6/armeabi-v7a/CMakeFiles/edit_cache.dir
-/workspaces/warpscout-android/android/awg-tunnel/.cxx/RelWithDebInfo/2id2w6h6/armeabi-v7a/CMakeFiles/rebuild_cache.dir

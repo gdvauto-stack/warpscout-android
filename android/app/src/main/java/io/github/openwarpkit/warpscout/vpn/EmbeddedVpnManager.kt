@@ -6,6 +6,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.net.VpnService
 import android.os.Build
+import androidx.core.content.ContextCompat
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -39,6 +40,7 @@ class EmbeddedVpnManager @Inject constructor(
                 }
                 "DOWN" -> {
                     mutableState.value = Tunnel.State.DOWN
+                    pendingConnect?.complete(false)
                 }
                 "ERROR" -> {
                     mutableError.value = intent.getStringExtra(VpnBridgeService.EXTRA_ERROR) ?: "Ошибка запуска VPN"
@@ -52,7 +54,7 @@ class EmbeddedVpnManager @Inject constructor(
     init {
         val filter = IntentFilter(VpnBridgeService.ACTION_STATE_CHANGED)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            context.registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED)
+            context.registerReceiver(receiver, filter, Context.RECEIVER_EXPORTED)
         } else {
             context.registerReceiver(receiver, filter)
         }
@@ -62,24 +64,35 @@ class EmbeddedVpnManager @Inject constructor(
 
     suspend fun connect(configText: String): Boolean {
         mutableError.value = null
+        pendingConnect?.cancel()
         val deferred = CompletableDeferred<Boolean>()
         pendingConnect = deferred
-        context.startService(Intent(context, VpnBridgeService::class.java).apply {
-            action = VpnBridgeService.ACTION_CONNECT
-            putExtra(VpnBridgeService.EXTRA_CONFIG, configText)
-        })
-        val res = withTimeoutOrNull(12_000) { deferred.await() }
-        if (res == null) {
-            mutableError.value = "Таймаут запуска туннеля VPN"
-            return false
+        return try {
+            val intent = Intent(context, VpnBridgeService::class.java).apply {
+                action = VpnBridgeService.ACTION_CONNECT
+                putExtra(VpnBridgeService.EXTRA_CONFIG, configText)
+            }
+            ContextCompat.startForegroundService(context, intent)
+            val res = withTimeoutOrNull(15_000) { deferred.await() }
+            if (res == null) {
+                mutableError.value = "Таймаут запуска туннеля VPN"
+                false
+            } else {
+                res
+            }
+        } finally {
+            if (pendingConnect === deferred) pendingConnect = null
         }
-        return res
     }
 
     suspend fun disconnect() {
-        context.startService(Intent(context, VpnBridgeService::class.java).apply {
-            action = VpnBridgeService.ACTION_DISCONNECT
-        })
+        pendingConnect?.cancel()
+        pendingConnect = null
+        runCatching {
+            context.startService(Intent(context, VpnBridgeService::class.java).apply {
+                action = VpnBridgeService.ACTION_DISCONNECT
+            })
+        }
         mutableState.value = Tunnel.State.DOWN
     }
 }

@@ -2,6 +2,7 @@ package io.github.openwarpkit.warpscout.vpn
 
 import android.content.BroadcastReceiver
 import android.content.Context
+import android.os.PowerManager
 import android.content.IntentFilter
 import android.content.Intent
 import android.net.*
@@ -37,6 +38,7 @@ class AutoVpnController @Inject constructor(
     private val requestCodeUrl = "$serverBaseUrl/request-code"
     private val cfApiBase = "https://api.devices." + "cloudflare" + ".com/v0a4005/reg"
     private val healthCheckUrl = "https://cp." + "cloudflare" + ".com/generate_204"
+    private val powerManager by lazy { context.getSystemService(Context.POWER_SERVICE) as PowerManager }
     private val prefs = context.getSharedPreferences("auto_vpn_cache", Context.MODE_PRIVATE)
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -163,6 +165,13 @@ class AutoVpnController @Inject constructor(
         if (cleanName.length < 2) { mutableUiState.value = AutoVpnUiState(AutoVpnPhase.ERROR, "Введите ваше имя (минимум 2 буквы)"); return }
         activeJob?.cancel()
         activeJob = scope.launch {
+            val wakeLock = powerManager.newWakeLock(
+                PowerManager.PARTIAL_WAKE_LOCK,
+                "${context.packageName}:AutoVpnReconnect"
+            ).apply {
+                setReferenceCounted(false)
+                acquire(60_000L)
+            }
             try {
                 if (afterVpnSwitch) { mutableUiState.value = AutoVpnUiState(AutoVpnPhase.ACTIVATING, "Переключаем сеть..."); delay(2500) }
                 mutableUiState.value = AutoVpnUiState(AutoVpnPhase.ACTIVATING, "Запрашиваем код доступа...")
@@ -214,11 +223,13 @@ class AutoVpnController @Inject constructor(
         activeJob = scope.launch {
             try {
                 val activeAcc = accountStore.current() ?: run { mutableUiState.value = AutoVpnUiState(AutoVpnPhase.ERROR, "Нет активного профиля"); return@launch }
-                launch(Dispatchers.IO) {
-                    if (isAccountRevoked(activeAcc.json)) {
-                        prefs.edit().remove("last_config").apply(); accountStore.remove(activeAcc.number); accountStore.hasAccount()
-                        withContext(Dispatchers.Main.immediate) { stopAll(); mutableUiState.value = AutoVpnUiState(AutoVpnPhase.ERROR, "Доступ был деактивирован") }
-                    }
+                if (isAccountRevoked(activeAcc.json)) {
+                    prefs.edit().remove("last_config").apply()
+                    accountStore.remove(activeAcc.number)
+                    accountStore.hasAccount()
+                    stopAll()
+                    mutableUiState.value = AutoVpnUiState(AutoVpnPhase.ERROR, "Доступ был деактивирован")
+                    return@launch
                 }
                 val cachedConfig = if (!forceRescan) prefs.getString("last_config", null) else null
                 if (!cachedConfig.isNullOrBlank()) {

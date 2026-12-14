@@ -32,21 +32,10 @@ android {
             externalNativeBuild {
                 cmake {
                     targets("libwg-go.so", "libwg.so", "libwg-quick.so")
-                    arguments("-DGRADLE_USER_HOME=${project.gradle.gradleUserHomeDir}")
-                }
-            }
-        }
-        release {
-            externalNativeBuild {
-                cmake {
-                    arguments("-DANDROID_PACKAGE_NAME=${cmakeAndroidPackageName}")
-                }
-            }
-        }
-        debug {
-            externalNativeBuild {
-                cmake {
-                    arguments("-DANDROID_PACKAGE_NAME=${cmakeAndroidPackageName}.debug")
+                    arguments(
+                        "-DANDROID_PACKAGE_NAME=$cmakeAndroidPackageName",
+                        "-DGRADLE_USER_HOME=${project.gradle.gradleUserHomeDir}"
+                    )
                 }
             }
         }

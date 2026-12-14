@@ -1,6 +1,0 @@
-/home/codespace/Android/Sdk/cmake/3.22.1/bin/ninja \
-  -C \
-  /workspaces/warpscout-android/android/awg-tunnel/.cxx/Debug/2l681x21/x86_64 \
-  libwg-go.so \
-  libwg-quick.so \
-  libwg.so

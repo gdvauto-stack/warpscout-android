@@ -1,6 +1,0 @@
-/workspaces/warpscout-android/android/awg-tunnel/.cxx/Debug/2l681x21/x86/CMakeFiles/libwg-quick.so.dir
-/workspaces/warpscout-android/android/awg-tunnel/.cxx/Debug/2l681x21/x86/CMakeFiles/libwg.so.dir
-/workspaces/warpscout-android/android/awg-tunnel/.cxx/Debug/2l681x21/x86/CMakeFiles/libwg-go.so.dir
-/workspaces/warpscout-android/android/awg-tunnel/.cxx/Debug/2l681x21/x86/CMakeFiles/elf-cleaner.dir
-/workspaces/warpscout-android/android/awg-tunnel/.cxx/Debug/2l681x21/x86/CMakeFiles/edit_cache.dir
-/workspaces/warpscout-android/android/awg-tunnel/.cxx/Debug/2l681x21/x86/CMakeFiles/rebuild_cache.dir

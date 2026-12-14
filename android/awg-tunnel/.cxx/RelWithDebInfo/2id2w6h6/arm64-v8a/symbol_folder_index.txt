@@ -1,1 +1,0 @@
-/workspaces/warpscout-android/android/awg-tunnel/build/intermediates/cxx/RelWithDebInfo/2id2w6h6/obj/arm64-v8a

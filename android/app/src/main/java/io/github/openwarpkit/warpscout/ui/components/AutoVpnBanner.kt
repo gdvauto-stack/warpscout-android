@@ -2,7 +2,11 @@ package io.github.openwarpkit.warpscout.ui.components
 
 import android.app.Activity
 import android.content.Context
+import android.Manifest
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.core.content.ContextCompat
 import android.net.Uri
 import android.os.PowerManager
 import android.provider.Settings
@@ -60,8 +64,7 @@ fun SimpleVpnHomeScreen(controller: AutoVpnController, onOpenExpertMode: () -> U
     val isBusy = state.phase in setOf(AutoVpnPhase.ACTIVATING, AutoVpnPhase.SCANNING, AutoVpnPhase.CONNECTING)
     val isConnected = state.phase == AutoVpnPhase.CONNECTED
     var updateInfo by remember { mutableStateOf<UpdateResult?>(null) }
-    var checkTrigger by remember { mutableIntStateOf(0) }
-    LaunchedEffect(state.phase, checkTrigger) {
+    LaunchedEffect(Unit) {
         if (updateInfo == null) {
             runCatching {
                 val res = UpdateChecker().check()
@@ -205,8 +208,7 @@ fun AutoVpnBanner(controller: AutoVpnController, onBackToSimple: () -> Unit) {
     val isBusy = state.phase in setOf(AutoVpnPhase.ACTIVATING, AutoVpnPhase.SCANNING, AutoVpnPhase.CONNECTING)
     val isConnected = state.phase == AutoVpnPhase.CONNECTED
     var updateInfo by remember { mutableStateOf<UpdateResult?>(null) }
-    var checkTrigger by remember { mutableIntStateOf(0) }
-    LaunchedEffect(state.phase, checkTrigger) {
+    LaunchedEffect(Unit) {
         if (updateInfo == null) {
             runCatching {
                 val res = UpdateChecker().check()

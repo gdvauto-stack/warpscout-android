@@ -13,3 +13,8 @@ android/app/libs/warpscout-sources.jar
 .impeccable/
 .cache/
 keystore/
+
+.cxx/
+build/
+*.apk
+*.aar
