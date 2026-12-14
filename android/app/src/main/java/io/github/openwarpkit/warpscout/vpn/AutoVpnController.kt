@@ -484,9 +484,9 @@ class AutoVpnController @Inject constructor(
                 }
                 // Принудительно оставляем чистый IPv4 (0.0.0.0/0), DNS 1.1.1.1 и MTU 1280, чтобы Telegram не зависал на IPv6
                 val cleanConfig = rawDoc.content
-                    .replace(Regex("(?m)^AllowedIPs\s*=.*$"), "AllowedIPs = 0.0.0.0/0")
-                    .replace(Regex("(?m)^DNS\s*=.*$"), "DNS = 1.1.1.1, 1.0.0.1")
-                    .replace(Regex("(?m)^MTU\s*=.*$"), "MTU = 1280")
+                    .replace(Regex("""(?m)^AllowedIPs\s*=.*$"""), "AllowedIPs = 0.0.0.0/0")
+                    .replace(Regex("""(?m)^DNS\s*=.*$"""), "DNS = 1.1.1.1, 1.0.0.1")
+                    .replace(Regex("""(?m)^MTU\s*=.*$"""), "MTU = 1280")
                 val doc = rawDoc.copy(content = cleanConfig)
                 val epMatch = Regex("""(?m)^Endpoint\s*=\s*(\S+)""").find(doc.content)
                 activeEndpoint = epMatch?.groupValues?.getOrNull(1)
