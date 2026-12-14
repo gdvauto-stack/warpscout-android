@@ -51,6 +51,7 @@ class AutoVpnController @Inject constructor(
     private val mutableUiState = MutableStateFlow(AutoVpnUiState())
     val uiState: StateFlow<AutoVpnUiState> = mutableUiState.asStateFlow()
 
+    @Volatile private var userWantsVpnConnected: Boolean = false
     private var lastPhysicalTransport: String? = null
     private var lastRescanElapsedMs: Long = 0L
 
@@ -60,9 +61,9 @@ class AutoVpnController @Inject constructor(
             if (!caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)) continue
             if (!caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN)) continue
             when {
-                caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> return "WIFI"
-                caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> return "CELLULAR"
-                caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) -> return "ETHERNET"
+                caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> return "Wi-Fi"
+                caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> return "Мобильная сеть"
+                caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) -> return "Кабель"
             }
         }
         return null
@@ -73,14 +74,14 @@ class AutoVpnController @Inject constructor(
         val prev = lastPhysicalTransport
         lastPhysicalTransport = current
         if (prev == null || prev == current) return
-        if (vpnManager.state.value != Tunnel.State.UP) return
+        if (!userWantsVpnConnected) return
 
         netCheckJob?.cancel()
         netCheckJob = scope.launch(Dispatchers.IO) {
             delay(3500)
             val confirmed = detectPhysicalTransport(cm)
             val now = android.os.SystemClock.elapsedRealtime()
-            if (confirmed != null && confirmed != prev && vpnManager.state.value == Tunnel.State.UP && (now - lastRescanElapsedMs > 15_000L)) {
+            if (confirmed != null && confirmed != prev && userWantsVpnConnected && (now - lastRescanElapsedMs > 12_000L)) {
                 lastRescanElapsedMs = now
                 withContext(Dispatchers.Main.immediate) {
                     mutableUiState.value = AutoVpnUiState(AutoVpnPhase.SCANNING, "Сеть сменилась ($prev → $confirmed), ищем сервер...")
@@ -142,8 +143,17 @@ class AutoVpnController @Inject constructor(
     init {
         registerNetworkWatcher()
         scope.launch {
+            operations.state.collect { op ->
+                if (op.running && op.operation == "scan" && mutableUiState.value.phase == AutoVpnPhase.SCANNING) {
+                    val detail = op.phase?.toString().orEmpty().ifBlank { "идёт поиск серверов..." }
+                    mutableUiState.value = AutoVpnUiState(AutoVpnPhase.SCANNING, "Поиск: $detail")
+                }
+            }
+        }
+        scope.launch {
             vpnManager.state.collect { state ->
                 if (state == Tunnel.State.UP) {
+                    userWantsVpnConnected = true
                     mutableUiState.value = AutoVpnUiState(AutoVpnPhase.CONNECTED, "VPN подключен")
                     startWatchdog()
                 } else {
@@ -203,6 +213,7 @@ class AutoVpnController @Inject constructor(
     }
 
     fun stopAll() {
+        userWantsVpnConnected = false
         activeJob?.cancel()
         watchdogJob?.cancel()
         netCheckJob?.cancel()
@@ -319,6 +330,7 @@ class AutoVpnController @Inject constructor(
     }
 
     fun startAutoConnect(forceRescan: Boolean = false) {
+        userWantsVpnConnected = true
         activeJob?.cancel()
         activeJob = scope.launch {
             val wakeLock = powerManager.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "${context.packageName}:AutoVpnReconnect").apply {
