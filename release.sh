@@ -24,14 +24,7 @@ env ANDROID_KEYSTORE_PATH="$(pwd)/keystore/release.keystore" \
     ANDROID_KEY_PASSWORD="android" \
     WARPSCOUT_VERSION_NAME="$CLEAN_VER" \
     WARPSCOUT_VERSION_CODE="$VER_CODE" \
-    bash -c 'cd android && ./gradlew assembleRelease'
+    bash -c 'cd android && ./gradlew --stop && ./gradlew assembleRelease --no-daemon --max-workers=2 -Dorg.gradle.jvmargs="-Xmx2g -XX:MaxMetaspaceSize=512m"'
 
 gh release delete "$TAG" -R "$REPO" -y 2>/dev/null || true
-gh release create "$TAG" \
-  "$APK_DIR/app-arm64-v8a-release.apk" \
-  "$APK_DIR/app-armeabi-v7a-release.apk" \
-  "$APK_DIR/app-universal-release.apk" \
-  "$APK_DIR/app-x86_64-release.apk" \
-  -R "$REPO" \
-  --title "WarpScout Android ${CLEAN_VER}" \
-  --notes "Релиз ${CLEAN_VER}: отбор серверов с проверкой Telegram DC, MTU 1280 и DNS 1.1.1.1"
+gh release create "$TAG" "$APK_DIR"/*.apk -R "$REPO" --title "WarpScout Android ${CLEAN_VER}" --notes "Релиз ${CLEAN_VER}: отбор серверов с проверкой Telegram DC, MTU 1280 и DNS 1.1.1.1"
