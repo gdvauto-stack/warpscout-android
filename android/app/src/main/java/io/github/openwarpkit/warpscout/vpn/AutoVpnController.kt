@@ -365,7 +365,7 @@ class AutoVpnController @Inject constructor(
                         if (alive) return@launch
                     }
                 }
-                if (vpnManager.state.value == Tunnel.State.UP) {
+                if (vpnManager.state.value != Tunnel.State.DOWN) {
                     mutableUiState.value = AutoVpnUiState(AutoVpnPhase.SCANNING, "Переключаем сеть для поиска...")
                     vpnManager.disconnect()
                     delay(1500)
@@ -382,8 +382,12 @@ class AutoVpnController @Inject constructor(
                     ExpertScanOptions(
                         checkTelegram = true,
                         protocol = "awg31",
+                        awgJunkCount = 4,
+                        awgJunkMin = 40,
+                        awgJunkMax = 70,
                         awgAutoI1 = true,
-                        bestBy = "ping",
+                        bestBy = "speed",
+                        speedTest = true,
                         timeoutSec = 3,
                         jobs = 16,
                         mtu = 1280,
