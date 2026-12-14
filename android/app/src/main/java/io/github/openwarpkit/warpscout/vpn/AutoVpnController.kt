@@ -2,11 +2,13 @@ package io.github.openwarpkit.warpscout.vpn
 
 import android.content.BroadcastReceiver
 import android.content.Context
-import android.os.PowerManager
-import android.content.IntentFilter
 import android.content.Intent
-import android.net.*
+import android.content.IntentFilter
+import android.net.ConnectivityManager
+import android.net.Network
+import android.net.NetworkCapabilities
 import android.os.Build
+import android.os.PowerManager
 import android.provider.Settings
 import dagger.hilt.android.qualifiers.ApplicationContext
 import io.github.openwarpkit.warpscout.core.*
@@ -45,39 +47,60 @@ class AutoVpnController @Inject constructor(
     private var activeJob: Job? = null
     private var watchdogJob: Job? = null
     private var netCheckJob: Job? = null
-    private var lastNetworkHandle: Long? = null
+    private var lastTransportSignature: String? = null
 
     private val mutableUiState = MutableStateFlow(AutoVpnUiState())
     val uiState: StateFlow<AutoVpnUiState> = mutableUiState.asStateFlow()
 
+    private fun currentTransportSignature(cm: ConnectivityManager): String? {
+        val active = cm.activeNetwork ?: return null
+        val caps = cm.getNetworkCapabilities(active) ?: return null
+        if (!caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)) return null
+        val transport = when {
+            caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> "WIFI"
+            caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> "CELLULAR"
+            caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) -> "ETHERNET"
+            else -> return null
+        }
+        return "$transport:${active.networkHandle}"
+    }
+
+    private fun scheduleNetworkSwitchRescan(cm: ConnectivityManager) {
+        val sig = currentTransportSignature(cm) ?: return
+        val prev = lastTransportSignature
+        lastTransportSignature = sig
+        if (prev == null || prev == sig) return
+        if (vpnManager.state.value != Tunnel.State.UP) return
+
+        netCheckJob?.cancel()
+        netCheckJob = scope.launch(Dispatchers.IO) {
+            delay(3500)
+            val confirmedSig = currentTransportSignature(cm)
+            if (confirmedSig != null && confirmedSig != prev && vpnManager.state.value == Tunnel.State.UP) {
+                withContext(Dispatchers.Main.immediate) {
+                    mutableUiState.value = AutoVpnUiState(AutoVpnPhase.SCANNING, "Сеть сменилась, ищем сервер...")
+                    startAutoConnect(forceRescan = true)
+                }
+            }
+        }
+    }
+
     private fun registerNetworkWatcher() {
         runCatching {
             val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
-            val req = NetworkRequest.Builder()
-                .addTransportType(NetworkCapabilities.TRANSPORT_WIFI)
-                .addTransportType(NetworkCapabilities.TRANSPORT_CELLULAR)
-                .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
-                .build()
-            cm.registerNetworkCallback(req, object : ConnectivityManager.NetworkCallback() {
+            lastTransportSignature = currentTransportSignature(cm)
+            cm.registerDefaultNetworkCallback(object : ConnectivityManager.NetworkCallback() {
                 override fun onAvailable(network: Network) {
-                    val handle = network.networkHandle
-                    if (lastNetworkHandle != null && lastNetworkHandle != handle && vpnManager.state.value == Tunnel.State.UP) {
-                        netCheckJob?.cancel()
-                        netCheckJob = scope.launch(Dispatchers.IO) {
-                            delay(2000)
-                            if (vpnManager.state.value == Tunnel.State.UP && activeJob?.isActive != true) {
-                                withContext(Dispatchers.Main.immediate) {
-                                    mutableUiState.value = AutoVpnUiState(AutoVpnPhase.SCANNING, "Сеть сменилась, обновляем сервер...")
-                                    startAutoConnect(forceRescan = true)
-                                }
-                            }
-                        }
-                    }
-                    lastNetworkHandle = handle
+                    scheduleNetworkSwitchRescan(cm)
                 }
+
+                override fun onCapabilitiesChanged(network: Network, networkCapabilities: NetworkCapabilities) {
+                    scheduleNetworkSwitchRescan(cm)
+                }
+
                 override fun onLost(network: Network) {
-                    if (lastNetworkHandle == network.networkHandle) {
-                        lastNetworkHandle = null
+                    if (cm.activeNetwork == null) {
+                        lastTransportSignature = null
                     }
                 }
             })
@@ -115,7 +138,9 @@ class AutoVpnController @Inject constructor(
                     startWatchdog()
                 } else {
                     watchdogJob?.cancel()
-                    if (mutableUiState.value.phase == AutoVpnPhase.CONNECTED) mutableUiState.value = AutoVpnUiState(AutoVpnPhase.IDLE, null)
+                    if (mutableUiState.value.phase == AutoVpnPhase.CONNECTED) {
+                        mutableUiState.value = AutoVpnUiState(AutoVpnPhase.IDLE, null)
+                    }
                 }
             }
         }
@@ -141,88 +166,155 @@ class AutoVpnController @Inject constructor(
     }
 
     private fun checkTunnelAlive(): Boolean = runCatching {
-        val conn = (URL(healthCheckUrl).openConnection() as HttpURLConnection).apply { requestMethod = "HEAD"; connectTimeout = 3000; readTimeout = 3000; instanceFollowRedirects = false }
-        val code = conn.responseCode; conn.disconnect(); code in 200..399
+        val conn = (URL(healthCheckUrl).openConnection() as HttpURLConnection).apply {
+            requestMethod = "HEAD"
+            connectTimeout = 3000
+            readTimeout = 3000
+            instanceFollowRedirects = false
+        }
+        val code = conn.responseCode
+        conn.disconnect()
+        code in 200..399
     }.getOrDefault(false)
 
     fun prepareVpnIntent(): Intent? = vpnManager.prepareVpnIntent()
+
     fun toggle() {
-        if (mutableUiState.value.phase in setOf(AutoVpnPhase.CONNECTED, AutoVpnPhase.SCANNING, AutoVpnPhase.CONNECTING, AutoVpnPhase.ACTIVATING)) stopAll()
-        else startAutoConnect(forceRescan = false)
+        if (mutableUiState.value.phase in setOf(AutoVpnPhase.CONNECTED, AutoVpnPhase.SCANNING, AutoVpnPhase.CONNECTING, AutoVpnPhase.ACTIVATING)) {
+            stopAll()
+        } else {
+            startAutoConnect(forceRescan = false)
+        }
     }
+
     fun stopAll() {
-        activeJob?.cancel(); watchdogJob?.cancel(); netCheckJob?.cancel()
-        scope.launch { runCatching { operations.stop() }; vpnManager.disconnect(); mutableUiState.value = AutoVpnUiState(AutoVpnPhase.IDLE, null) }
+        activeJob?.cancel()
+        watchdogJob?.cancel()
+        netCheckJob?.cancel()
+        scope.launch {
+            runCatching { operations.stop() }
+            vpnManager.disconnect()
+            mutableUiState.value = AutoVpnUiState(AutoVpnPhase.IDLE, null)
+        }
     }
 
     private fun devicePayload(extra: JSONObject = JSONObject()): JSONObject {
         val devId = runCatching { Settings.Secure.getString(context.contentResolver, Settings.Secure.ANDROID_ID) }.getOrNull().orEmpty()
-        return extra.put("device_id", devId).put("device_model", "${Build.MANUFACTURER} ${Build.MODEL}".trim()).put("os_version", "Android ${Build.VERSION.RELEASE}")
+        return extra.put("device_id", devId)
+            .put("device_model", "${Build.MANUFACTURER} ${Build.MODEL}".trim())
+            .put("os_version", "Android ${Build.VERSION.RELEASE}")
     }
 
     fun requestAndActivate(userName: String, afterVpnSwitch: Boolean = false) {
         val cleanName = userName.trim()
-        if (cleanName.length < 2) { mutableUiState.value = AutoVpnUiState(AutoVpnPhase.ERROR, "Введите ваше имя (минимум 2 буквы)"); return }
+        if (cleanName.length < 2) {
+            mutableUiState.value = AutoVpnUiState(AutoVpnPhase.ERROR, "Введите ваше имя (минимум 2 буквы)")
+            return
+        }
         activeJob?.cancel()
         activeJob = scope.launch {
-            val wakeLock = powerManager.newWakeLock(
-                PowerManager.PARTIAL_WAKE_LOCK,
-                "${context.packageName}:AutoVpnReconnect"
-            ).apply {
+            val wakeLock = powerManager.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "${context.packageName}:AutoVpnActivate").apply {
                 setReferenceCounted(false)
                 acquire(60_000L)
             }
             try {
-                if (afterVpnSwitch) { mutableUiState.value = AutoVpnUiState(AutoVpnPhase.ACTIVATING, "Переключаем сеть..."); delay(2500) }
+                if (afterVpnSwitch) {
+                    mutableUiState.value = AutoVpnUiState(AutoVpnPhase.ACTIVATING, "Переключаем сеть...")
+                    delay(2500)
+                }
                 mutableUiState.value = AutoVpnUiState(AutoVpnPhase.ACTIVATING, "Запрашиваем код доступа...")
                 val code = withContext(Dispatchers.IO) {
-                    val conn = (URL(requestCodeUrl).openConnection() as HttpURLConnection).apply { requestMethod = "POST"; setRequestProperty("Content-Type", "application/json"); doOutput = true; connectTimeout = 15000; readTimeout = 15000 }
+                    val conn = (URL(requestCodeUrl).openConnection() as HttpURLConnection).apply {
+                        requestMethod = "POST"
+                        setRequestProperty("Content-Type", "application/json")
+                        doOutput = true
+                        connectTimeout = 15000
+                        readTimeout = 15000
+                    }
                     conn.outputStream.use { it.write(devicePayload(JSONObject().put("name", cleanName)).toString().toByteArray()) }
                     val status = conn.responseCode
                     val respText = (if (status in 200..299) conn.inputStream else conn.errorStream)?.bufferedReader()?.readText().orEmpty()
                     conn.disconnect()
-                    if (status !in 200..299) throw IllegalStateException(runCatching { JSONObject(respText).optString("error") }.getOrNull()?.ifBlank { null } ?: "Ошибка запроса кода ($status)")
+                    if (status !in 200..299) {
+                        throw IllegalStateException(runCatching { JSONObject(respText).optString("error") }.getOrNull()?.ifBlank { null } ?: "Ошибка запроса кода ($status)")
+                    }
                     JSONObject(respText).getString("code")
                 }
                 activateWithOtpInternal(code)
-            } catch (e: Exception) { if (e !is CancellationException) mutableUiState.value = AutoVpnUiState(AutoVpnPhase.ERROR, e.message ?: "Ошибка запроса доступа") }
+            } catch (e: Exception) {
+                if (e !is CancellationException) mutableUiState.value = AutoVpnUiState(AutoVpnPhase.ERROR, e.message ?: "Ошибка запроса доступа")
+            } finally {
+                if (wakeLock.isHeld) wakeLock.release()
+            }
         }
     }
 
     fun activateWithOtp(code: String, afterVpnSwitch: Boolean = false) {
         activeJob?.cancel()
         activeJob = scope.launch {
-            if (afterVpnSwitch) { mutableUiState.value = AutoVpnUiState(AutoVpnPhase.ACTIVATING, "Переключаем сеть..."); delay(2500) }
-            activateWithOtpInternal(code)
+            val wakeLock = powerManager.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "${context.packageName}:AutoVpnOtp").apply {
+                setReferenceCounted(false)
+                acquire(60_000L)
+            }
+            try {
+                if (afterVpnSwitch) {
+                    mutableUiState.value = AutoVpnUiState(AutoVpnPhase.ACTIVATING, "Переключаем сеть...")
+                    delay(2500)
+                }
+                activateWithOtpInternal(code)
+            } finally {
+                if (wakeLock.isHeld) wakeLock.release()
+            }
         }
     }
 
     private suspend fun activateWithOtpInternal(code: String) {
         val cleanCode = code.trim()
-        if (cleanCode.isBlank()) { mutableUiState.value = AutoVpnUiState(AutoVpnPhase.ERROR, "Введите одноразовый пароль"); return }
+        if (cleanCode.isBlank()) {
+            mutableUiState.value = AutoVpnUiState(AutoVpnPhase.ERROR, "Введите одноразовый пароль")
+            return
+        }
         try {
             mutableUiState.value = AutoVpnUiState(AutoVpnPhase.ACTIVATING, "Проверяем код и создаем доступ...")
             val accountJson = withContext(Dispatchers.IO) {
-                val conn = (URL(otpServerUrl).openConnection() as HttpURLConnection).apply { requestMethod = "POST"; setRequestProperty("Content-Type", "application/json"); doOutput = true; connectTimeout = 15000; readTimeout = 15000 }
+                val conn = (URL(otpServerUrl).openConnection() as HttpURLConnection).apply {
+                    requestMethod = "POST"
+                    setRequestProperty("Content-Type", "application/json")
+                    doOutput = true
+                    connectTimeout = 15000
+                    readTimeout = 15000
+                }
                 conn.outputStream.use { it.write(devicePayload(JSONObject().put("code", cleanCode)).toString().toByteArray()) }
                 val status = conn.responseCode
                 val respText = (if (status in 200..299) conn.inputStream else conn.errorStream)?.bufferedReader()?.readText().orEmpty()
                 conn.disconnect()
-                if (status !in 200..299) throw IllegalStateException(runCatching { JSONObject(respText).optString("error") }.getOrNull()?.ifBlank { null } ?: "Неверный или использованный код ($status)")
+                if (status !in 200..299) {
+                    throw IllegalStateException(runCatching { JSONObject(respText).optString("error") }.getOrNull()?.ifBlank { null } ?: "Неверный или использованный код ($status)")
+                }
                 JSONObject(respText).getJSONObject("account").toString()
             }
             prefs.edit().remove("last_config").apply()
-            accountStore.write(accountJson); accountStore.hasAccount()
+            accountStore.write(accountJson)
+            accountStore.hasAccount()
             mutableUiState.value = AutoVpnUiState(AutoVpnPhase.IDLE, "Доступ активирован. Запускаем VPN...")
             startAutoConnect(forceRescan = true)
-        } catch (e: Exception) { if (e !is CancellationException) mutableUiState.value = AutoVpnUiState(AutoVpnPhase.ERROR, e.message ?: "Ошибка активации") }
+        } catch (e: Exception) {
+            if (e !is CancellationException) mutableUiState.value = AutoVpnUiState(AutoVpnPhase.ERROR, e.message ?: "Ошибка активации")
+        }
     }
 
     fun startAutoConnect(forceRescan: Boolean = false) {
         activeJob?.cancel()
         activeJob = scope.launch {
+            val wakeLock = powerManager.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "${context.packageName}:AutoVpnReconnect").apply {
+                setReferenceCounted(false)
+                acquire(90_000L)
+            }
             try {
-                val activeAcc = accountStore.current() ?: run { mutableUiState.value = AutoVpnUiState(AutoVpnPhase.ERROR, "Нет активного профиля"); return@launch }
+                val activeAcc = accountStore.current() ?: run {
+                    mutableUiState.value = AutoVpnUiState(AutoVpnPhase.ERROR, "Нет активного профиля")
+                    return@launch
+                }
                 if (isAccountRevoked(activeAcc.json)) {
                     prefs.edit().remove("last_config").apply()
                     accountStore.remove(activeAcc.number)
@@ -239,10 +331,21 @@ class AutoVpnController @Inject constructor(
                         if (alive) return@launch
                     }
                 }
-                if (vpnManager.state.value == Tunnel.State.UP) { vpnManager.disconnect(); delay(500) }
-                if (operations.state.value.running) { runCatching { operations.stop() }; withTimeoutOrNull(3000) { operations.state.first { !it.running } } }
-                mutableUiState.value = AutoVpnUiState(AutoVpnPhase.SCANNING, "Ищем рабочий сервер VPN...")
-                val resolved = resolveScanOptions(ScanPreset.Standard, true, ExpertScanOptions(protocol = "awg31", awgAutoI1 = true, bestBy = "ping", timeoutSec = 2, jobs = 16))
+                if (vpnManager.state.value == Tunnel.State.UP) {
+                    mutableUiState.value = AutoVpnUiState(AutoVpnPhase.SCANNING, "Переключаем сеть для поиска...")
+                    vpnManager.disconnect()
+                    delay(1500)
+                }
+                if (operations.state.value.running) {
+                    runCatching { operations.stop() }
+                    withTimeoutOrNull(3000) { operations.state.first { !it.running } }
+                }
+
+                val resolved = resolveScanOptions(
+                    ScanPreset.Standard,
+                    true,
+                    ExpertScanOptions(protocol = "awg31", awgAutoI1 = true, bestBy = "ping", timeoutSec = 2, jobs = 16)
+                )
                 val payload = JSONObject()
                     .put("protocol", resolved.protocol).put("innerProtocol", resolved.innerProtocol).put("ipv6", resolved.ipv6)
                     .put("port", resolved.port).put("timeoutSec", resolved.timeoutSec).put("jobs", resolved.jobs)
@@ -255,27 +358,74 @@ class AutoVpnController @Inject constructor(
                     .put("checkTelegram", resolved.checkTelegram).put("bestBy", resolved.bestBy).put("sweepPorts", resolved.sweepPorts)
                     .put("pingTarget", resolved.pingTarget).put("throughEndpoint", resolved.throughEndpoint).toString()
 
-                val prevHistoryId = operations.state.value.historyId
-                operations.start(OperationRequest("scan", payload, ScanPreset.Standard.id, resolved.protocol))
-                withTimeoutOrNull(4000) { operations.state.first { it.running || it.historyId != prevHistoryId || it.errorMessage != null } }
-                val finishedOp = operations.state.first { !it.running }
-                val historyId = finishedOp.historyId
-                if (historyId == null || historyId == prevHistoryId) { mutableUiState.value = AutoVpnUiState(AutoVpnPhase.ERROR, finishedOp.errorMessage ?: "Не удалось найти сервер"); return@launch }
+                var foundHistoryId: Long? = null
+                var lastOpError: String? = null
+
+                for (attempt in 1..2) {
+                    mutableUiState.value = AutoVpnUiState(
+                        AutoVpnPhase.SCANNING,
+                        if (attempt == 1) "Ищем рабочий сервер VPN..." else "Повторный поиск сервера..."
+                    )
+                    val prevHistoryId = operations.state.value.historyId
+                    val started = operations.start(OperationRequest("scan", payload, ScanPreset.Standard.id, resolved.protocol))
+                    if (!started) {
+                        delay(1000)
+                        continue
+                    }
+                    withTimeoutOrNull(4000) {
+                        operations.state.first { it.running || it.historyId != prevHistoryId || it.errorMessage != null }
+                    }
+                    val finishedOp = withTimeoutOrNull(45_000) {
+                        operations.state.first { !it.running }
+                    }
+                    if (finishedOp == null) {
+                        runCatching { operations.stop() }
+                        lastOpError = "Таймаут поиска серверов"
+                    } else if (finishedOp.historyId != null && finishedOp.historyId != prevHistoryId && finishedOp.errorMessage == null) {
+                        foundHistoryId = finishedOp.historyId
+                        break
+                    } else {
+                        lastOpError = finishedOp.errorMessage ?: "Не удалось найти сервер"
+                    }
+                    if (attempt < 2) delay(2000)
+                }
+
+                val historyId = foundHistoryId ?: run {
+                    mutableUiState.value = AutoVpnUiState(AutoVpnPhase.ERROR, lastOpError ?: "Не удалось найти сервер")
+                    return@launch
+                }
 
                 mutableUiState.value = AutoVpnUiState(AutoVpnPhase.CONNECTING, "Подключаем VPN...")
-                val historyItem = historyDao.find(historyId) ?: run { mutableUiState.value = AutoVpnUiState(AutoVpnPhase.ERROR, "Результат поиска не найден"); return@launch }
+                val historyItem = historyDao.find(historyId) ?: run {
+                    mutableUiState.value = AutoVpnUiState(AutoVpnPhase.ERROR, "Результат поиска не найден")
+                    return@launch
+                }
                 val doc = exportManager.renderConfig(historyItem, "amneziawg", null)
-                if (vpnManager.connect(doc.content)) prefs.edit().putString("last_config", doc.content).apply()
-                else mutableUiState.value = AutoVpnUiState(AutoVpnPhase.ERROR, vpnManager.error.value ?: "Ошибка подключения VPN")
-            } catch (e: Exception) { if (e !is CancellationException) mutableUiState.value = AutoVpnUiState(AutoVpnPhase.ERROR, e.message ?: "Ошибка автоподключения") }
+                if (vpnManager.connect(doc.content)) {
+                    prefs.edit().putString("last_config", doc.content).apply()
+                } else {
+                    mutableUiState.value = AutoVpnUiState(AutoVpnPhase.ERROR, vpnManager.error.value ?: "Ошибка подключения VPN")
+                }
+            } catch (e: Exception) {
+                if (e !is CancellationException) mutableUiState.value = AutoVpnUiState(AutoVpnPhase.ERROR, e.message ?: "Ошибка автоподключения")
+            } finally {
+                if (wakeLock.isHeld) wakeLock.release()
+            }
         }
     }
 
     private suspend fun isAccountRevoked(accountJson: String): Boolean = withContext(Dispatchers.IO) {
         runCatching {
             val acc = JSONObject(accountJson)
-            val conn = (URL("$cfApiBase/${acc.getString("id")}").openConnection() as HttpURLConnection).apply { requestMethod = "GET"; setRequestProperty("Authorization", "Bearer ${acc.getString("token")}"); connectTimeout = 3000; readTimeout = 3000 }
-            val code = conn.responseCode; conn.disconnect(); code == 401 || code == 404
+            val conn = (URL("$cfApiBase/${acc.getString("id")}").openConnection() as HttpURLConnection).apply {
+                requestMethod = "GET"
+                setRequestProperty("Authorization", "Bearer ${acc.getString("token")}")
+                connectTimeout = 3000
+                readTimeout = 3000
+            }
+            val code = conn.responseCode
+            conn.disconnect()
+            code == 401 || code == 404
         }.getOrDefault(false)
     }
 }
