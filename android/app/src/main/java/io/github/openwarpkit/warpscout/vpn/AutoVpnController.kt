@@ -403,8 +403,8 @@ class AutoVpnController @Inject constructor(
                         awgJunkMin = 40,
                         awgJunkMax = 70,
                         awgAutoI1 = true,
-                        bestBy = "speed",
-                        speedTest = true,
+                        bestBy = "ping",
+                        speedTest = false,
                         timeoutSec = 2,
                         jobs = 24,
                         mtu = 1280,
@@ -416,7 +416,7 @@ class AutoVpnController @Inject constructor(
                     true,
                     ExpertScanOptions(
                         checkTelegram = true,
-                        sweepPorts = "all",
+                        sweepPorts = "open",
                         protocol = "awg31",
                         awgJunkCount = 4,
                         awgJunkMin = 40,
@@ -467,7 +467,7 @@ class AutoVpnController @Inject constructor(
                         delay(1500)
                         continue
                     }
-                    val finishedOp = withTimeoutOrNull(60_000) {
+                    val finishedOp = withTimeoutOrNull(90_000) {
                         operations.state.first { !it.running && it.startedAt == began.startedAt }
                     }
                     if (finishedOp == null) {
