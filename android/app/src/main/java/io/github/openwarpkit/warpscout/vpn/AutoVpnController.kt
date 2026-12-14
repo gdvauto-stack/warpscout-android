@@ -7,6 +7,7 @@ import android.content.IntentFilter
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
+import android.net.NetworkRequest
 import android.os.Build
 import android.os.PowerManager
 import android.provider.Settings
@@ -47,38 +48,39 @@ class AutoVpnController @Inject constructor(
     private var activeJob: Job? = null
     private var watchdogJob: Job? = null
     private var netCheckJob: Job? = null
-    private var lastTransportSignature: String? = null
+    private var lastPhysicalTransport: String? = null
+    private var lastRescanElapsedMs: Long = 0L
 
-    private val mutableUiState = MutableStateFlow(AutoVpnUiState())
-    val uiState: StateFlow<AutoVpnUiState> = mutableUiState.asStateFlow()
-
-    private fun currentTransportSignature(cm: ConnectivityManager): String? {
-        val active = cm.activeNetwork ?: return null
-        val caps = cm.getNetworkCapabilities(active) ?: return null
-        if (!caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)) return null
-        val transport = when {
-            caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> "WIFI"
-            caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> "CELLULAR"
-            caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) -> "ETHERNET"
-            else -> return null
+    private fun detectPhysicalTransport(cm: ConnectivityManager): String? {
+        for (net in cm.allNetworks) {
+            val caps = cm.getNetworkCapabilities(net) ?: continue
+            if (!caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)) continue
+            if (!caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN)) continue
+            when {
+                caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> return "WIFI"
+                caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> return "CELLULAR"
+                caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) -> return "ETHERNET"
+            }
         }
-        return "$transport:${active.networkHandle}"
+        return null
     }
 
-    private fun scheduleNetworkSwitchRescan(cm: ConnectivityManager) {
-        val sig = currentTransportSignature(cm) ?: return
-        val prev = lastTransportSignature
-        lastTransportSignature = sig
-        if (prev == null || prev == sig) return
+    private fun onPhysicalNetworkUpdated(cm: ConnectivityManager) {
+        val current = detectPhysicalTransport(cm) ?: return
+        val prev = lastPhysicalTransport
+        lastPhysicalTransport = current
+        if (prev == null || prev == current) return
         if (vpnManager.state.value != Tunnel.State.UP) return
 
         netCheckJob?.cancel()
         netCheckJob = scope.launch(Dispatchers.IO) {
             delay(3500)
-            val confirmedSig = currentTransportSignature(cm)
-            if (confirmedSig != null && confirmedSig != prev && vpnManager.state.value == Tunnel.State.UP) {
+            val confirmed = detectPhysicalTransport(cm)
+            val now = android.os.SystemClock.elapsedRealtime()
+            if (confirmed != null && confirmed != prev && vpnManager.state.value == Tunnel.State.UP && (now - lastRescanElapsedMs > 15_000L)) {
+                lastRescanElapsedMs = now
                 withContext(Dispatchers.Main.immediate) {
-                    mutableUiState.value = AutoVpnUiState(AutoVpnPhase.SCANNING, "Сеть сменилась, ищем сервер...")
+                    mutableUiState.value = AutoVpnUiState(AutoVpnPhase.SCANNING, "Сеть сменилась ($prev → $confirmed), ищем сервер...")
                     startAutoConnect(forceRescan = true)
                 }
             }
@@ -88,19 +90,24 @@ class AutoVpnController @Inject constructor(
     private fun registerNetworkWatcher() {
         runCatching {
             val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
-            lastTransportSignature = currentTransportSignature(cm)
-            cm.registerDefaultNetworkCallback(object : ConnectivityManager.NetworkCallback() {
+            lastPhysicalTransport = detectPhysicalTransport(cm)
+            val req = NetworkRequest.Builder()
+                .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+                .addCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN)
+                .build()
+            cm.registerNetworkCallback(req, object : ConnectivityManager.NetworkCallback() {
                 override fun onAvailable(network: Network) {
-                    scheduleNetworkSwitchRescan(cm)
+                    onPhysicalNetworkUpdated(cm)
                 }
 
                 override fun onCapabilitiesChanged(network: Network, networkCapabilities: NetworkCapabilities) {
-                    scheduleNetworkSwitchRescan(cm)
+                    onPhysicalNetworkUpdated(cm)
                 }
 
                 override fun onLost(network: Network) {
-                    if (cm.activeNetwork == null) {
-                        lastTransportSignature = null
+                    scope.launch(Dispatchers.IO) {
+                        delay(1500)
+                        onPhysicalNetworkUpdated(cm)
                     }
                 }
             })
@@ -165,17 +172,22 @@ class AutoVpnController @Inject constructor(
         }
     }
 
-    private fun checkTunnelAlive(): Boolean = runCatching {
-        val conn = (URL(healthCheckUrl).openConnection() as HttpURLConnection).apply {
-            requestMethod = "HEAD"
-            connectTimeout = 3000
-            readTimeout = 3000
-            instanceFollowRedirects = false
+    private fun checkTunnelAlive(): Boolean {
+        val urls = listOf(healthCheckUrl, "https://connectivitycheck." + "gstatic" + ".com/generate_204")
+        return urls.any { target ->
+            runCatching {
+                val conn = (URL(target).openConnection() as HttpURLConnection).apply {
+                    requestMethod = "HEAD"
+                    connectTimeout = 3000
+                    readTimeout = 3000
+                    instanceFollowRedirects = false
+                }
+                val code = conn.responseCode
+                conn.disconnect()
+                code in 200..399
+            }.getOrDefault(false)
         }
-        val code = conn.responseCode
-        conn.disconnect()
-        code in 200..399
-    }.getOrDefault(false)
+    }
 
     fun prepareVpnIntent(): Intent? = vpnManager.prepareVpnIntent()
 
