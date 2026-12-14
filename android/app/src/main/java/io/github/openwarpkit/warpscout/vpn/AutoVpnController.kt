@@ -56,6 +56,14 @@ class AutoVpnController @Inject constructor(
     @Volatile private var activeEndpoint: String? = null
     private var lastRescanElapsedMs: Long = 0L
 
+    private fun isSystemVpnActive(): Boolean = runCatching {
+        val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+        cm.allNetworks.any { net ->
+            val caps = cm.getNetworkCapabilities(net)
+            caps != null && caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN)
+        }
+    }.getOrDefault(false)
+
     private fun detectPhysicalTransport(cm: ConnectivityManager): String? {
         for (net in cm.allNetworks) {
             val caps = cm.getNetworkCapabilities(net) ?: continue
@@ -85,7 +93,7 @@ class AutoVpnController @Inject constructor(
             if (confirmed != null && confirmed != prev && userWantsVpnConnected && (now - lastRescanElapsedMs > 12_000L)) {
                 lastRescanElapsedMs = now
                 withContext(Dispatchers.Main.immediate) {
-                    prefs.edit().remove("last_config").commit()
+                    prefs.edit().remove("last_config").remove("last_endpoint").commit()
                     activeEndpoint = null
                     mutableUiState.value = AutoVpnUiState(AutoVpnPhase.SCANNING, "Сеть сменилась ($prev → $confirmed), ищем сервер...")
                     startAutoConnect(forceRescan = true)
@@ -152,6 +160,15 @@ class AutoVpnController @Inject constructor(
                     mutableUiState.value = AutoVpnUiState(AutoVpnPhase.SCANNING, "Поиск: $detail")
                 }
             }
+        }
+        if (isSystemVpnActive() || vpnManager.state.value == Tunnel.State.UP) {
+            userWantsVpnConnected = true
+            val savedEp = prefs.getString("last_endpoint", null)
+            activeEndpoint = savedEp
+            mutableUiState.value = AutoVpnUiState(
+                AutoVpnPhase.CONNECTED,
+                savedEp?.let { "VPN подключен ($it)" } ?: "VPN подключен"
+            )
         }
         scope.launch {
             vpnManager.state.collect { state ->
@@ -354,7 +371,7 @@ class AutoVpnController @Inject constructor(
                     return@launch
                 }
                 if (forceRescan) {
-                    prefs.edit().remove("last_config").commit()
+                    prefs.edit().remove("last_config").remove("last_endpoint").commit()
                     activeEndpoint = null
                 }
                 val cachedConfig = if (!forceRescan) prefs.getString("last_config", null) else null
@@ -365,7 +382,7 @@ class AutoVpnController @Inject constructor(
                         if (alive) return@launch
                     }
                 }
-                if (vpnManager.state.value != Tunnel.State.DOWN) {
+                if (vpnManager.state.value != Tunnel.State.DOWN || isSystemVpnActive()) {
                     mutableUiState.value = AutoVpnUiState(AutoVpnPhase.SCANNING, "Выключаем старый VPN...")
                     vpnManager.disconnect()
                     delay(2500)
@@ -398,7 +415,8 @@ class AutoVpnController @Inject constructor(
                     ScanPreset.Standard,
                     true,
                     ExpertScanOptions(
-                        checkTelegram = false,
+                        checkTelegram = true,
+                        sweepPorts = true,
                         protocol = "awg31",
                         awgJunkCount = 4,
                         awgJunkMin = 40,
@@ -509,7 +527,7 @@ class AutoVpnController @Inject constructor(
                 val rawDoc = runCatching {
                     exportManager.renderConfig(historyItem, "amneziawg", bestTgEndpoint)
                 }.getOrElse {
-                    val fallbackOptions = JSONObject(historyItem.optionsJson.ifBlank { "{}" }).put("checkTelegram", false)
+                    val fallbackOptions = JSONObject(historyItem.optionsJson.ifBlank { "{}" })
                     exportManager.renderConfig(historyItem.copy(optionsJson = fallbackOptions.toString()), "amneziawg", bestTgEndpoint)
                 }
                 // Принудительно оставляем чистый IPv4 (0.0.0.0/0), DNS 1.1.1.1 и MTU 1280, чтобы Telegram не зависал на IPv6
@@ -521,7 +539,7 @@ class AutoVpnController @Inject constructor(
                 val epMatch = Regex("""(?m)^Endpoint\s*=\s*(\S+)""").find(doc.content)
                 activeEndpoint = epMatch?.groupValues?.getOrNull(1)
                 if (vpnManager.connect(doc.content)) {
-                    prefs.edit().putString("last_config", doc.content).apply()
+                    prefs.edit().putString("last_config", doc.content).putString("last_endpoint", activeEndpoint).apply()
                     mutableUiState.value = AutoVpnUiState(AutoVpnPhase.CONNECTED, activeEndpoint?.let { "VPN подключен ($it)" } ?: "VPN подключен")
                 } else {
                     mutableUiState.value = AutoVpnUiState(AutoVpnPhase.ERROR, vpnManager.error.value ?: "Ошибка подключения VPN")
