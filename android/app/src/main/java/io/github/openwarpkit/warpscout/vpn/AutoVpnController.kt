@@ -416,7 +416,7 @@ class AutoVpnController @Inject constructor(
                     true,
                     ExpertScanOptions(
                         checkTelegram = true,
-                        sweepPorts = true,
+                        sweepPorts = "all",
                         protocol = "awg31",
                         awgJunkCount = 4,
                         awgJunkMin = 40,
