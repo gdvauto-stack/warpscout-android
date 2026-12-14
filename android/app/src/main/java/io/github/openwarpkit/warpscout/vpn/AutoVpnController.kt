@@ -53,6 +53,7 @@ class AutoVpnController @Inject constructor(
 
     @Volatile private var userWantsVpnConnected: Boolean = false
     private var lastPhysicalTransport: String? = null
+    @Volatile private var activeEndpoint: String? = null
     private var lastRescanElapsedMs: Long = 0L
 
     private fun detectPhysicalTransport(cm: ConnectivityManager): String? {
@@ -84,6 +85,8 @@ class AutoVpnController @Inject constructor(
             if (confirmed != null && confirmed != prev && userWantsVpnConnected && (now - lastRescanElapsedMs > 12_000L)) {
                 lastRescanElapsedMs = now
                 withContext(Dispatchers.Main.immediate) {
+                    prefs.edit().remove("last_config").commit()
+                    activeEndpoint = null
                     mutableUiState.value = AutoVpnUiState(AutoVpnPhase.SCANNING, "Сеть сменилась ($prev → $confirmed), ищем сервер...")
                     startAutoConnect(forceRescan = true)
                 }
@@ -129,7 +132,7 @@ class AutoVpnController @Inject constructor(
                                 withContext(Dispatchers.Main.immediate) {
                                     if (vpnManager.state.value == Tunnel.State.UP && activeJob?.isActive != true) {
                                         mutableUiState.value = AutoVpnUiState(AutoVpnPhase.SCANNING, "Восстанавливаем связь после сна...")
-                                        startAutoConnect(forceRescan = false)
+                                        startAutoConnect(forceRescan = true)
                                     }
                                 }
                             }
@@ -154,7 +157,7 @@ class AutoVpnController @Inject constructor(
             vpnManager.state.collect { state ->
                 if (state == Tunnel.State.UP) {
                     userWantsVpnConnected = true
-                    mutableUiState.value = AutoVpnUiState(AutoVpnPhase.CONNECTED, "VPN подключен")
+                    mutableUiState.value = AutoVpnUiState(AutoVpnPhase.CONNECTED, activeEndpoint?.let { "VPN подключен ($it)" } ?: "VPN подключен")
                     startWatchdog()
                 } else {
                     watchdogJob?.cancel()
@@ -350,6 +353,10 @@ class AutoVpnController @Inject constructor(
                     mutableUiState.value = AutoVpnUiState(AutoVpnPhase.ERROR, "Доступ был деактивирован")
                     return@launch
                 }
+                if (forceRescan) {
+                    prefs.edit().remove("last_config").commit()
+                    activeEndpoint = null
+                }
                 val cachedConfig = if (!forceRescan) prefs.getString("last_config", null) else null
                 if (!cachedConfig.isNullOrBlank()) {
                     mutableUiState.value = AutoVpnUiState(AutoVpnPhase.CONNECTING, "Быстрое подключение...")
@@ -452,8 +459,11 @@ class AutoVpnController @Inject constructor(
                     val fallbackOptions = JSONObject(historyItem.optionsJson.ifBlank { "{}" }).put("checkTelegram", false)
                     exportManager.renderConfig(historyItem.copy(optionsJson = fallbackOptions.toString()), "amneziawg", null)
                 }
+                val epMatch = Regex("""(?m)^Endpoint\s*=\s*(\S+)""").find(doc.content)
+                activeEndpoint = epMatch?.groupValues?.getOrNull(1)
                 if (vpnManager.connect(doc.content)) {
                     prefs.edit().putString("last_config", doc.content).apply()
+                    mutableUiState.value = AutoVpnUiState(AutoVpnPhase.CONNECTED, activeEndpoint?.let { "VPN подключен ($it)" } ?: "VPN подключен")
                 } else {
                     mutableUiState.value = AutoVpnUiState(AutoVpnPhase.ERROR, vpnManager.error.value ?: "Ошибка подключения VPN")
                 }
