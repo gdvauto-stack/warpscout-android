@@ -64,14 +64,6 @@ fun SimpleVpnHomeScreen(controller: AutoVpnController, onOpenExpertMode: () -> U
     val isBusy = state.phase in setOf(AutoVpnPhase.ACTIVATING, AutoVpnPhase.SCANNING, AutoVpnPhase.CONNECTING)
     val isConnected = state.phase == AutoVpnPhase.CONNECTED
     var updateInfo by remember { mutableStateOf<UpdateResult?>(null) }
-    LaunchedEffect(Unit) {
-        if (updateInfo == null) {
-            runCatching {
-                val res = UpdateChecker().check()
-                if (res.updateAvailable) updateInfo = res
-            }
-        }
-    }
 
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(
@@ -208,14 +200,6 @@ fun AutoVpnBanner(controller: AutoVpnController, onBackToSimple: () -> Unit) {
     val isBusy = state.phase in setOf(AutoVpnPhase.ACTIVATING, AutoVpnPhase.SCANNING, AutoVpnPhase.CONNECTING)
     val isConnected = state.phase == AutoVpnPhase.CONNECTED
     var updateInfo by remember { mutableStateOf<UpdateResult?>(null) }
-    LaunchedEffect(Unit) {
-        if (updateInfo == null) {
-            runCatching {
-                val res = UpdateChecker().check()
-                if (res.updateAvailable) updateInfo = res
-            }
-        }
-    }
 
     Card(
         modifier = Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 12.dp, vertical = 6.dp),

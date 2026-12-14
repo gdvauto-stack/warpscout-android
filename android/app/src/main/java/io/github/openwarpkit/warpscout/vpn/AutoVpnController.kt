@@ -468,7 +468,9 @@ class AutoVpnController @Inject constructor(
                             if (!r.optBoolean("working")) continue
                             val ep = r.optString("endpoint")
                             if (ep.isBlank()) continue
-                            val tgCount = r.telegramDcCount() ?: 0
+                            val tgCount = r.optJSONArray("telegramDcs")?.length()
+                                ?: r.optJSONArray("telegram_dcs")?.length()
+                                ?: r.optInt("telegramDcCount", 0)
                             val durableBonus = if (r.optBoolean("durable")) 50000 else 0
                             val speed = (r.optDouble("speedMbps", 0.0) * 10).toInt()
                             val ping = r.optInt("tunnelPingMs", r.optInt("endpointPingMs", 999))
