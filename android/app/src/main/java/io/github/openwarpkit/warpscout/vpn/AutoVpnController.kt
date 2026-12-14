@@ -344,7 +344,16 @@ class AutoVpnController @Inject constructor(
                 val resolved = resolveScanOptions(
                     ScanPreset.Standard,
                     true,
-                    ExpertScanOptions(protocol = "awg31", awgAutoI1 = true, bestBy = "ping", timeoutSec = 2, jobs = 16)
+                    ExpertScanOptions(
+                        checkTelegram = true,
+                        protocol = "awg31",
+                        awgAutoI1 = true,
+                        bestBy = "ping",
+                        timeoutSec = 3,
+                        jobs = 16,
+                        mtu = 1280,
+                        dns = listOf("1.1.1.1", "1.0.0.1")
+                    )
                 )
                 val payload = JSONObject()
                     .put("protocol", resolved.protocol).put("innerProtocol", resolved.innerProtocol).put("ipv6", resolved.ipv6)
@@ -400,7 +409,13 @@ class AutoVpnController @Inject constructor(
                     mutableUiState.value = AutoVpnUiState(AutoVpnPhase.ERROR, "Результат поиска не найден")
                     return@launch
                 }
-                val doc = exportManager.renderConfig(historyItem, "amneziawg", null)
+                val doc = runCatching {
+                    exportManager.renderConfig(historyItem, "amneziawg", null)
+                }.getOrElse {
+                    // Если ни один сервер не прошёл строгий тест всех DC Telegram, подключаемся к лучшему рабочему с MTU 1280
+                    val fallbackOptions = JSONObject(historyItem.optionsJson.ifBlank { "{}" }).put("checkTelegram", false)
+                    exportManager.renderConfig(historyItem.copy(optionsJson = fallbackOptions.toString()), "amneziawg", null)
+                }
                 if (vpnManager.connect(doc.content)) {
                     prefs.edit().putString("last_config", doc.content).apply()
                 } else {

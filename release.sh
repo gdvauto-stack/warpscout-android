@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-VER="${1:?Укажите версию, например: ./release.sh 1.0.4}"
+VER="${1:?Укажите версию}"
 CLEAN_VER="${VER#v}"
 TAG="android-v${CLEAN_VER}"
 REPO="gdvauto-stack/warpscout-android"
@@ -11,12 +11,11 @@ VER_CODE=$((MAJ * 1000000 + MIN * 1000 + PAT))
 
 rm -f android_*.txt project_handoff_dump*.txt network_switch_debug*.txt
 node scripts/check-readme.mjs
-
 git add -A
 git commit -m "Release ${CLEAN_VER}" || true
 git pull --rebase origin android
 git push origin android
-git tag -f -a "$TAG" -m "Release ${VER}"
+git tag -f -a "$TAG" -m "Release ${CLEAN_VER}"
 git push -f origin "$TAG"
 
 env ANDROID_KEYSTORE_PATH="$(pwd)/keystore/release.keystore" \
@@ -35,6 +34,4 @@ gh release create "$TAG" \
   "$APK_DIR/app-x86_64-release.apk" \
   -R "$REPO" \
   --title "WarpScout Android ${CLEAN_VER}" \
-  --notes "Релиз ${CLEAN_VER}"
-
-echo "Готово! Релиз ${TAG} (versionCode=${VER_CODE}) опубликован на GitHub."
+  --notes "Релиз ${CLEAN_VER}: отбор серверов с проверкой Telegram DC, MTU 1280 и DNS 1.1.1.1"
